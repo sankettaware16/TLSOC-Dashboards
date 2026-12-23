@@ -39,4 +39,7 @@ export const detectionRuleSavedObjectType: SavedObjectsType = {
       rule: { type: 'object', enabled: false },
     },
   },
+  migrations: {
+    '1.3.1': (doc) => doc,
+  },
 };

@@ -1,4 +1,6 @@
 .env
 certs/
 parser_output/
+backups/
 *.log
+dashboards/opensearch_dashboards.generated.yml

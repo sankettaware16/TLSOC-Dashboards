@@ -1,7 +1,9 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
- *
+ */
+
+/*
  * The TLSOC user directory (Task 5b.4a): a single, global, hidden saved object caching the
  * assignable SOC users. WHY IT EXISTS: the security internal-users API is admin-gated, so a
  * manager's assignee picker came back empty once the fixtures lost all_access (5b.3b). Admin
@@ -29,5 +31,8 @@ export const userDirectorySavedObjectType: SavedObjectsType = {
       updatedAt: { type: 'date' },
       users: { type: 'object', enabled: false },
     },
+  },
+  migrations: {
+    '1.3.1': (doc) => doc,
   },
 };

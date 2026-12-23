@@ -68,6 +68,10 @@ export const IGNORE_FILE_GLOBS = [
   // TODO fix file names in APM to remove these
 
   // packages for the ingest manager's api integration tests could be valid semver which has dashes
+
+  // TLSOC distribution kit — shell scripts follow kebab-case convention; VERSION is a standard name
+  'VERSION',
+  'tlsocdistro/**/*',
 ];
 
 /**

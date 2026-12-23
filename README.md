@@ -147,9 +147,8 @@ tar xzf tlsocdistro-1.3.1.tar.gz && cd tlsocdistro-1.3.1
 # 2. Install the FOSS SOC Engine (parses raw logs → ECS)
 #    https://github.com/sankettaware16/foss-soc-engine
 
-# 3. Start the stack
-cp .env.example .env                     # set OPENSEARCH_ADMIN_PASSWORD
-sudo ./install.sh
+# 3. Start the stack (credentials are auto-generated on first run)
+sudo bash install.sh
 
 # 4. Onboard an endpoint (run ON the endpoint — agentless)
 sudo bash tlsoc-onboard.sh
@@ -174,6 +173,17 @@ yarn start             # dev server against a local OpenSearch
 This is a fork of OpenSearch Dashboards, so its
 [developer guide](https://github.com/opensearch-project/OpenSearch-Dashboards/blob/main/DEVELOPER_GUIDE.md)
 largely applies to the build tooling.
+
+## Documentation
+
+| Guide | Audience |
+|-------|----------|
+| [Installation Guide](docs/install-guide.md) | First-time setup and configuration |
+| [Operator Guide](docs/operator-guide.md) | Day-to-day operations, backup, upgrade, troubleshooting |
+| [Detection Guide](docs/detection-guide.md) | Writing and managing detection rules |
+| [Case Management Guide](docs/case-management-guide.md) | Working investigations and cases |
+| [Authentication Guide](docs/authentication-guide.md) | LDAP, SAML, OIDC setup |
+| [Architecture](docs/architecture.md) | System design and key decisions |
 
 ## Architecture notes
 

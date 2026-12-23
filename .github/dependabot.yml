@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    ignore:
+      # OUI is pinned to 1.22.1 — do not auto-update
+      - dependency-name: "@opensearch-project/oui"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+
+  - package-ecosystem: "docker"
+    directory: "/tlsocdistro"
+    schedule:
+      interval: "monthly"
+    labels: ["dependencies"]

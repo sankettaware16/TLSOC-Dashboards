@@ -1,4 +1,6 @@
 # TLSOC Dashboards — distribution config (OpenSearch edition).
+# TEMPLATE — install.sh substitutes the __PLACEHOLDERS__ below and writes
+# opensearch_dashboards.generated.yml, which is what the container mounts.
 # Mounted into the tlsoc-dashboards container. Talks to the opensearch service over the demo TLS.
 
 server.host: "0.0.0.0"
@@ -30,7 +32,7 @@ opensearch.requestHeadersAllowlist: ["authorization", "securitytenant"]
 # --- TLSOC security stack (vendored security-dashboards-plugin) ---
 # Workspace-based tenancy (D-014); multitenancy MUST stay false alongside workspaces.
 opensearch_security.multitenancy.enabled: false
-opensearch_security.cookie.password: "CHANGE-THIS-32+char-cookie-encryption-key-for-tlsoc-prod"
+opensearch_security.cookie.password: "__COOKIE_PASSWORD__"
 opensearch_security.cookie.secure: true
 opensearch_security.auth.type: "basicauth"
 opensearch_security.ui.basicauth.login.title: "Log in to TLSOC"

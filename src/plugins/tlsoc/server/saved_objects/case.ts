@@ -44,4 +44,7 @@ export const caseSavedObjectType: SavedObjectsType = {
       activity: { type: 'object', enabled: false },
     },
   },
+  migrations: {
+    '1.3.1': (doc) => doc,
+  },
 };

@@ -1,0 +1,52 @@
+name: TLSOC CI
+
+on:
+  push:
+    branches: [main, 'v*-fixes']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: TypeScript check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+      - run: yarn osd bootstrap
+      - run: node scripts/build_ts_refs.js
+      - run: node scripts/register_git_hook.js
+      - run: yarn typecheck --no-emit
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+      - run: yarn osd bootstrap
+      - run: node scripts/register_git_hook.js
+      - run: yarn lint
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+      - run: yarn osd bootstrap
+      - run: node scripts/register_git_hook.js
+      - run: yarn test:jest --ci --maxWorkers=2

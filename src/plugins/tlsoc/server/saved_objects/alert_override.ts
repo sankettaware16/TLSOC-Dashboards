@@ -46,4 +46,7 @@ export const alertOverrideSavedObjectType: SavedObjectsType = {
       reopenedBy: { type: 'keyword' },
     },
   },
+  migrations: {
+    '1.3.1': (doc) => doc,
+  },
 };

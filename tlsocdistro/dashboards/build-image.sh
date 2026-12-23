@@ -5,10 +5,11 @@
 # Run it on a build machine (Node 22, ~8 GB RAM, the OSD repo checked out), then copy the resulting
 # image to your deployment host (or push it to a registry).
 #
-# Usage:   bash dashboards/build-image.sh [image:tag]     (default tlsoc-dashboards:1.3.1)
+# Usage:   bash dashboards/build-image.sh [image:tag]     (default reads VERSION file)
 set -euo pipefail
 
-IMAGE="${1:-${TLSOC_DASHBOARDS_IMAGE:-tlsoc-dashboards:1.3.1}}"
+TLSOC_VERSION="$(cat "$(dirname "${BASH_SOURCE[0]}")/../../VERSION" 2>/dev/null || echo '0.0.0')"
+IMAGE="${1:-${TLSOC_DASHBOARDS_IMAGE:-tlsoc-dashboards:${TLSOC_VERSION}}}"
 # tlsocdistro/dashboards/ -> repo root (two levels up)
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
