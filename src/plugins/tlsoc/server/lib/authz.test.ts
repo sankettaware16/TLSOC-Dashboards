@@ -48,7 +48,11 @@ describe('getCallerBackendRoles', () => {
   });
 
   it('returns [] (fail closed) when auth.get throws', () => {
-    const auth = ({ get: jest.fn().mockImplementation(() => { throw new Error('boom'); }) } as unknown) as HttpAuth;
+    const auth = ({
+      get: jest.fn().mockImplementation(() => {
+        throw new Error('boom');
+      }),
+    } as unknown) as HttpAuth;
     expect(getCallerBackendRoles(request, auth)).toEqual([]);
   });
 });
@@ -59,19 +63,27 @@ describe('callerHasAnyRole (the matrix guard)', () => {
   });
 
   it('always allows the superuser backend role', () => {
-    expect(callerHasAnyRole(request, authWith('authenticated', ['admin']), [ROLE_MANAGER])).toBe(true);
+    expect(callerHasAnyRole(request, authWith('authenticated', ['admin']), [ROLE_MANAGER])).toBe(
+      true
+    );
   });
 
   it('allows a caller holding one of the allowed roles', () => {
-    expect(callerHasAnyRole(request, authWith('authenticated', ['tlsoc_l1']), [ROLE_L1, ROLE_MANAGER])).toBe(true);
+    expect(
+      callerHasAnyRole(request, authWith('authenticated', ['tlsoc_l1']), [ROLE_L1, ROLE_MANAGER])
+    ).toBe(true);
   });
 
   it('denies a caller whose roles do not intersect the allowed set', () => {
-    expect(callerHasAnyRole(request, authWith('authenticated', [ROLE_ENGINEER]), [ROLE_MANAGER])).toBe(false);
+    expect(
+      callerHasAnyRole(request, authWith('authenticated', [ROLE_ENGINEER]), [ROLE_MANAGER])
+    ).toBe(false);
   });
 
   it('denies an authenticated caller with NO recognized role (fail closed)', () => {
-    expect(callerHasAnyRole(request, authWith('authenticated', ['some_other_role']), [ROLE_L1])).toBe(false);
+    expect(
+      callerHasAnyRole(request, authWith('authenticated', ['some_other_role']), [ROLE_L1])
+    ).toBe(false);
     expect(callerHasAnyRole(request, authWith('authenticated', []), [ROLE_L1])).toBe(false);
   });
 });
@@ -85,7 +97,9 @@ describe('isWorkspaceAccessError', () => {
 
   it('does not match other errors', () => {
     expect(isWorkspaceAccessError({ output: { statusCode: 400 }, message: 'other' })).toBe(false);
-    expect(isWorkspaceAccessError({ output: { statusCode: 500 }, message: 'Exist invalid workspaces' })).toBe(false);
+    expect(
+      isWorkspaceAccessError({ output: { statusCode: 500 }, message: 'Exist invalid workspaces' })
+    ).toBe(false);
     expect(isWorkspaceAccessError(new Error('Exist invalid workspaces'))).toBe(false);
   });
 });

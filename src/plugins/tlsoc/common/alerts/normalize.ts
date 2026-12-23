@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { AlertState, FindingQuery, RuleRefMap, TlsocAlert, TlsocFinding } from './types';
 import { severityLabel } from './severity';
 

@@ -82,9 +82,7 @@ export function isValidCidr(value: string): boolean {
   }
   if (prefix > 32) return false;
   const octets = addr.split('.');
-  return (
-    octets.length === 4 && octets.every((o) => /^\d{1,3}$/.test(o) && Number(o) <= 255)
-  );
+  return octets.length === 4 && octets.every((o) => /^\d{1,3}$/.test(o) && Number(o) <= 255);
 }
 
 /**
@@ -107,7 +105,9 @@ export function validateExceptions(exceptions: unknown, ruleLabel: string): void
   exceptions.forEach((entry: ExceptionEntry, i: number) => {
     const where = `${ruleLabel}: exception ${i + 1}`;
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-      throw new Error(`${where} is malformed — each exception needs a field, an operator, and values.`);
+      throw new Error(
+        `${where} is malformed — each exception needs a field, an operator, and values.`
+      );
     }
     if (typeof entry.field !== 'string' || entry.field.trim() === '') {
       throw new Error(`${where}: a field is required.`);

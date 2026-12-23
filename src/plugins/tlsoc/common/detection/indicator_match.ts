@@ -189,9 +189,7 @@ export function assertValidIndicatorMatchRule(rule: IndicatorMatchRuleDefinition
   }
   if (rule.runEvery) {
     if (!(rule.runEvery.value > 0 && Number.isInteger(rule.runEvery.value))) {
-      throw new Error(
-        `Indicator-match rule "${rule.name}" must have a positive run-every value.`
-      );
+      throw new Error(`Indicator-match rule "${rule.name}" must have a positive run-every value.`);
     }
     // A non-member unit compiles into broken schedule/date math the engine swallows silently
     // (the W3 review fix-the-class sweep) — reject it by name like every other validator.

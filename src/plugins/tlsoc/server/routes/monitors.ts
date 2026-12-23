@@ -51,8 +51,6 @@ import {
 } from '../../common/detection/health';
 import { canExportSigma } from '../../common/detection/export';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const MONITOR_API = '/_plugins/_alerting/monitors';
 const TYPE = DETECTION_RULE_SO_TYPE;
 
@@ -64,12 +62,12 @@ class RouteError extends Error {
 }
 
 type EsClient = any;
-type SaveBody = {
+interface SaveBody {
   mode: DetectionMode;
   rule: Record<string, unknown>;
   /** PROB-19: create/update-time enable state. Absent → default true (create) or "keep current" (update). */
   enabled?: boolean;
-};
+}
 
 /**
  * Resolve an index PATTERN to its current concrete index names via `cat.indices` — same idiom as
@@ -90,7 +88,9 @@ async function resolveConcreteIndices(
   } catch (err: any) {
     const status = err?.meta?.statusCode ?? err?.statusCode;
     if (status !== 404) {
-      logger.warn(`tlsoc: cat.indices for "${indexPattern}" failed, treating as no indices: ${err.message}`);
+      logger.warn(
+        `tlsoc: cat.indices for "${indexPattern}" failed, treating as no indices: ${err.message}`
+      );
     }
     return [];
   }
@@ -497,7 +497,9 @@ export async function syncStatelessMonitorTargets(
     const found = await soClient.find<DetectionRuleAttributes>({ type: TYPE, perPage: 1000 });
     statelessRules = found.saved_objects.filter((so) => needsExecutionTargetSync(so.attributes));
   } catch (err) {
-    logger.warn(`tlsoc syncStatelessMonitorTargets: could not list rules, skipping this sweep: ${err.message}`);
+    logger.warn(
+      `tlsoc syncStatelessMonitorTargets: could not list rules, skipping this sweep: ${err.message}`
+    );
     return;
   }
 
@@ -589,7 +591,10 @@ export function normalizeRuleTags(input: unknown): { tags?: string[]; error?: st
     if (tag === '') continue; // whitespace-only tags are dropped, not fatal
     if (tag.length > MAX_TAG_LENGTH) {
       return {
-        error: `Tag "${tag.slice(0, MAX_TAG_LENGTH)}…" is longer than ${MAX_TAG_LENGTH} characters.`,
+        error: `Tag "${tag.slice(
+          0,
+          MAX_TAG_LENGTH
+        )}…" is longer than ${MAX_TAG_LENGTH} characters.`,
       };
     }
     if (seen.has(tag)) continue;
@@ -659,149 +664,167 @@ const tagsValidation = {
 /** Register all detection-monitor management routes (create / list / get / update / delete). */
 export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: HttpAuth) {
   // CREATE — POST /api/tlsoc/detection/monitors
-  router.post({ path: '/api/tlsoc/detection/monitors', validate: bodyValidation }, async (context, request, response) => {
-    // 5b.3c matrix: only detection engineers (and superusers) manage detections.
-    if (!callerHasAnyRole(request, auth, DETECTION_WRITERS)) {
-      return forbidden(response, 'create detections');
-    }
-    const { mode, rule, enabled } = request.body as SaveBody;
-    if (!isValidMode(mode)) {
-      return response.badRequest({ body: { message: unknownTypeMessage(mode) } });
-    }
-    const soClient = context.core.savedObjects.client;
-    const esClient = context.core.opensearch.client.asCurrentUser;
-    const name = ((rule as any).name as string)?.trim() || 'Untitled detection';
-    const severity = ((rule as any).severity as string) ?? 'medium';
-
-    // v1.2.3 D5: two-phase identity for new-terms rules — the seen-state doc id derives from the
-    // rule's SO id, but the state doc must exist BEFORE the monitor (its terms-lookup target) and
-    // the monitor before the SO. So the SO id is PRE-GENERATED here and passed to soClient.create.
-    let newTermsSoId: string | undefined;
-    if (mode === 'new_terms') {
-      newTermsSoId = uuid.v4();
-      (rule as any).stateDocId = newTermsStateDocId(
-        newTermsSoId,
-        String((rule as any).termField ?? '')
-      );
-    }
-
-    let monitor: Record<string, any>;
-    let executionAlias: string | undefined;
-    let executionTargets: string[] | undefined;
-    let seenSnapshot: SeenValuesResult | undefined;
-    try {
-      applyRuleTags(rule); // v1.2.3 D8: normalize/reject rule.tags BY NAME before anything else
-      if (await nameConflict(soClient, name)) {
-        return response.customError({
-          statusCode: 409,
-          body: { message: `A detection named "${name}" already exists. Rename it, or edit the existing one.` },
-        });
+  router.post(
+    { path: '/api/tlsoc/detection/monitors', validate: bodyValidation },
+    async (context, request, response) => {
+      // 5b.3c matrix: only detection engineers (and superusers) manage detections.
+      if (!callerHasAnyRole(request, auth, DETECTION_WRITERS)) {
+        return forbidden(response, 'create detections');
       }
-      ({ monitor, executionAlias, executionTargets } = await prepareMonitor(esClient, logger, mode, rule));
-      // Compiler always emits `enabled: true` — apply the caller's intent (default true) here.
-      monitor.enabled = enabled ?? true;
-      // v1.2.3 D5: snapshot the seen values BEFORE the monitor POST — the compiled monitor's
-      // terms-lookup doc MUST exist before its first run. The bootstrap aggregates on the term
-      // field with the caller's credentials, so it doubles as the server save-gate: an
-      // unaggregatable field or unreadable index fails LOUDLY here, before any monitor exists
-      // (the D5 analog of the ppl/custom_query gates in prepareMonitor). Zero matching indices
-      // refuse FIRST (W3 review: the bootstrap itself "succeeds" against nothing).
+      const { mode, rule, enabled } = request.body as SaveBody;
+      if (!isValidMode(mode)) {
+        return response.badRequest({ body: { message: unknownTypeMessage(mode) } });
+      }
+      const soClient = context.core.savedObjects.client;
+      const esClient = context.core.opensearch.client.asCurrentUser;
+      const name = ((rule as any).name as string)?.trim() || 'Untitled detection';
+      const severity = ((rule as any).severity as string) ?? 'medium';
+
+      // v1.2.3 D5: two-phase identity for new-terms rules — the seen-state doc id derives from the
+      // rule's SO id, but the state doc must exist BEFORE the monitor (its terms-lookup target) and
+      // the monitor before the SO. So the SO id is PRE-GENERATED here and passed to soClient.create.
+      let newTermsSoId: string | undefined;
       if (mode === 'new_terms') {
-        await assertNewTermsIndicesExist(esClient, logger, rule);
-        try {
-          seenSnapshot = await bootstrapSeenValues(
-            esClient,
-            (rule as unknown) as NewTermsRuleDefinition,
-            (rule as any).stateDocId,
-            newTermsSoId!
-          );
-        } catch (err) {
-          throw new RouteError(
-            400,
-            `Could not snapshot the seen values for "${name}": ${err.message}`
+        newTermsSoId = uuid.v4();
+        (rule as any).stateDocId = newTermsStateDocId(
+          newTermsSoId,
+          String((rule as any).termField ?? '')
+        );
+      }
+
+      let monitor: Record<string, any>;
+      let executionAlias: string | undefined;
+      let executionTargets: string[] | undefined;
+      let seenSnapshot: SeenValuesResult | undefined;
+      try {
+        applyRuleTags(rule); // v1.2.3 D8: normalize/reject rule.tags BY NAME before anything else
+        if (await nameConflict(soClient, name)) {
+          return response.customError({
+            statusCode: 409,
+            body: {
+              message: `A detection named "${name}" already exists. Rename it, or edit the existing one.`,
+            },
+          });
+        }
+        ({ monitor, executionAlias, executionTargets } = await prepareMonitor(
+          esClient,
+          logger,
+          mode,
+          rule
+        ));
+        // Compiler always emits `enabled: true` — apply the caller's intent (default true) here.
+        monitor.enabled = enabled ?? true;
+        // v1.2.3 D5: snapshot the seen values BEFORE the monitor POST — the compiled monitor's
+        // terms-lookup doc MUST exist before its first run. The bootstrap aggregates on the term
+        // field with the caller's credentials, so it doubles as the server save-gate: an
+        // unaggregatable field or unreadable index fails LOUDLY here, before any monitor exists
+        // (the D5 analog of the ppl/custom_query gates in prepareMonitor). Zero matching indices
+        // refuse FIRST (W3 review: the bootstrap itself "succeeds" against nothing).
+        if (mode === 'new_terms') {
+          await assertNewTermsIndicesExist(esClient, logger, rule);
+          try {
+            seenSnapshot = await bootstrapSeenValues(
+              esClient,
+              (rule as unknown) as NewTermsRuleDefinition,
+              (rule as any).stateDocId,
+              newTermsSoId!
+            );
+          } catch (err) {
+            throw new RouteError(
+              400,
+              `Could not snapshot the seen values for "${name}": ${err.message}`
+            );
+          }
+        }
+      } catch (err) {
+        if (err instanceof RouteError) {
+          return response.customError({
+            statusCode: err.statusCode,
+            body: { message: err.message },
+          });
+        }
+        logger.error(`tlsoc create: ${err.message}`);
+        return response.customError({ statusCode: 500, body: { message: err.message } });
+      }
+
+      let monitorId: string;
+      try {
+        const created = await esClient.transport.request({
+          method: 'POST',
+          path: MONITOR_API,
+          body: monitor,
+          querystring: { refresh: 'wait_for' },
+        });
+        monitorId = (created as any).body?._id;
+        if (!monitorId) throw new Error('Alerting did not return a monitor id');
+      } catch (err) {
+        logger.error(`tlsoc create: monitor create failed: ${err.message}`);
+        // v1.2.3 W3 review (fix 2): the bootstrap already wrote the seen-state doc — roll it back
+        // here too (best-effort, mirroring the SO-failure branch below), so a failed create leaves
+        // no orphaned state doc behind.
+        if (mode === 'new_terms') {
+          await deleteSeenValuesDoc(esClient, (rule as any).stateDocId).catch((e: any) =>
+            logger.warn(`tlsoc create: seen-state rollback skipped: ${e.message}`)
           );
         }
+        return response.customError({
+          statusCode: err.meta?.statusCode ?? 500,
+          body: { message: `Could not save detection: ${err.message}`, attributes: err.meta?.body },
+        });
       }
-    } catch (err) {
-      if (err instanceof RouteError) {
-        return response.customError({ statusCode: err.statusCode, body: { message: err.message } });
-      }
-      logger.error(`tlsoc create: ${err.message}`);
-      return response.customError({ statusCode: 500, body: { message: err.message } });
-    }
 
-    let monitorId: string;
-    try {
-      const created = await esClient.transport.request({
-        method: 'POST',
-        path: MONITOR_API,
-        body: monitor,
-        querystring: { refresh: 'wait_for' },
-      });
-      monitorId = (created as any).body?._id;
-      if (!monitorId) throw new Error('Alerting did not return a monitor id');
-    } catch (err) {
-      logger.error(`tlsoc create: monitor create failed: ${err.message}`);
-      // v1.2.3 W3 review (fix 2): the bootstrap already wrote the seen-state doc — roll it back
-      // here too (best-effort, mirroring the SO-failure branch below), so a failed create leaves
-      // no orphaned state doc behind.
-      if (mode === 'new_terms') {
-        await deleteSeenValuesDoc(esClient, (rule as any).stateDocId).catch((e: any) =>
-          logger.warn(`tlsoc create: seen-state rollback skipped: ${e.message}`)
-        );
-      }
-      return response.customError({
-        statusCode: err.meta?.statusCode ?? 500,
-        body: { message: `Could not save detection: ${err.message}`, attributes: err.meta?.body },
-      });
-    }
-
-    try {
-      const attributes: DetectionRuleAttributes = {
-        name,
-        mode,
-        severity,
-        monitorId,
-        rule: (rule as unknown) as RuleDefinition | ThresholdRuleDefinition,
-        ...(executionAlias ? { executionAlias } : {}),
-        ...(executionTargets ? { executionTargets } : {}),
-        enabled: enabled ?? true,
-        createdAt: new Date().toISOString(),
-      };
-      // v1.2.3 D5: a new-terms SO gets the PRE-GENERATED id its seen-state doc id derives from.
-      const so = newTermsSoId
-        ? await soClient.create<DetectionRuleAttributes>(TYPE, attributes, { id: newTermsSoId })
-        : await soClient.create<DetectionRuleAttributes>(TYPE, attributes);
-      return response.ok({
-        // `seenValues` (new_terms only) is ADDITIVE — W3 review: the builder warns on
-        // truncated=true (degraded tracking) and on count===0 (everything will alert as new).
-        body: {
-          id: monitorId,
-          soId: so.id,
-          name,
-          executionAlias,
-          ...seenValuesResponseField(seenSnapshot),
-        },
-      });
-    } catch (err) {
-      logger.error(`tlsoc create: SO failed, rolling back monitor ${monitorId}: ${err.message}`);
       try {
-        await esClient.transport.request({ method: 'DELETE', path: `${MONITOR_API}/${monitorId}` });
-      } catch (rbErr) {
-        logger.error(`tlsoc create: rollback failed: ${rbErr.message}`);
+        const attributes: DetectionRuleAttributes = {
+          name,
+          mode,
+          severity,
+          monitorId,
+          rule: (rule as unknown) as RuleDefinition | ThresholdRuleDefinition,
+          ...(executionAlias ? { executionAlias } : {}),
+          ...(executionTargets ? { executionTargets } : {}),
+          enabled: enabled ?? true,
+          createdAt: new Date().toISOString(),
+        };
+        // v1.2.3 D5: a new-terms SO gets the PRE-GENERATED id its seen-state doc id derives from.
+        const so = newTermsSoId
+          ? await soClient.create<DetectionRuleAttributes>(TYPE, attributes, { id: newTermsSoId })
+          : await soClient.create<DetectionRuleAttributes>(TYPE, attributes);
+        return response.ok({
+          // `seenValues` (new_terms only) is ADDITIVE — W3 review: the builder warns on
+          // truncated=true (degraded tracking) and on count===0 (everything will alert as new).
+          body: {
+            id: monitorId,
+            soId: so.id,
+            name,
+            executionAlias,
+            ...seenValuesResponseField(seenSnapshot),
+          },
+        });
+      } catch (err) {
+        logger.error(`tlsoc create: SO failed, rolling back monitor ${monitorId}: ${err.message}`);
+        try {
+          await esClient.transport.request({
+            method: 'DELETE',
+            path: `${MONITOR_API}/${monitorId}`,
+          });
+        } catch (rbErr) {
+          logger.error(`tlsoc create: rollback failed: ${rbErr.message}`);
+        }
+        // v1.2.3 D5: the bootstrap already wrote the seen-state doc — roll it back too.
+        if (mode === 'new_terms') {
+          await deleteSeenValuesDoc(esClient, (rule as any).stateDocId).catch((e: any) =>
+            logger.warn(`tlsoc create: seen-state rollback skipped: ${e.message}`)
+          );
+        }
+        return response.customError({
+          statusCode: 500,
+          body: {
+            message: `Could not record the detection rule; the monitor was rolled back: ${err.message}`,
+          },
+        });
       }
-      // v1.2.3 D5: the bootstrap already wrote the seen-state doc — roll it back too.
-      if (mode === 'new_terms') {
-        await deleteSeenValuesDoc(esClient, (rule as any).stateDocId).catch((e: any) =>
-          logger.warn(`tlsoc create: seen-state rollback skipped: ${e.message}`)
-        );
-      }
-      return response.customError({
-        statusCode: 500,
-        body: { message: `Could not record the detection rule; the monitor was rolled back: ${err.message}` },
-      });
     }
-  });
+  );
 
   // LIST — GET /api/tlsoc/detection/monitors[?includeRule=true]
   // v1.2.3 D8: rows additionally carry threat/riskScore/tags (read from the in-memory rule),
@@ -814,158 +837,164 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
       validate: { query: schema.object({ includeRule: schema.maybe(schema.string()) }) },
     },
     async (context, request, response) => {
-    const soClient = context.core.savedObjects.client;
-    const esClient = context.core.opensearch.client.asCurrentUser;
-    // Opt-in full-rule payload for the native export flow — the SO scan already holds `rule`
-    // in memory, so this is one flag, not N extra calls.
-    const includeRule = (request.query as { includeRule?: string })?.includeRule === 'true';
-    try {
-      const found = await soClient.find<DetectionRuleAttributes>({ type: TYPE, perPage: 1000 });
-      const rules = found.saved_objects.map((so) => ({
-        soId: so.id,
-        name: so.attributes.name,
-        mode: so.attributes.mode,
-        severity: so.attributes.severity,
-        index: so.attributes.rule?.index,
-        executionAlias: so.attributes.executionAlias,
-        monitorId: so.attributes.monitorId,
-        enabled: so.attributes.enabled ?? true,
-        createdAt: so.attributes.createdAt,
-        // v1.2.3 D8 additive fields — all read from data already in memory. `threat` is returned
-        // AS-IS from the SO rule (the W4c coverage-matrix contract); tags/riskScore likewise.
-        threat: (so.attributes.rule as any)?.threat,
-        riskScore: (so.attributes.rule as any)?.riskScore,
-        tags: (so.attributes.rule as any)?.tags,
-        updatedAt: so.updated_at,
-        sigmaEligible: canExportSigma(so.attributes.mode, so.attributes.rule),
-        ...(includeRule ? { rule: so.attributes.rule } : {}),
-        health: undefined as RuleHealthInfo | undefined, // computed below, after the live reads
-      }));
-
-      // Best-effort live reconciliation: the SO's `enabled` can drift from the monitor's actual
-      // state (e.g. someone toggled it directly in Alerting). Live wins when we can read it;
-      // any failure here must never fail the list request — the SO values just stand.
-      // v1.2.3 D8: the SAME search also carries enabled_time/last_update_time for the health
-      // block — zero extra round-trips (research_r6 A3).
-      const liveMeta = new Map<
-        string,
-        { enabled?: boolean; enabledTime?: number; lastUpdateTime?: number }
-      >();
+      const soClient = context.core.savedObjects.client;
+      const esClient = context.core.opensearch.client.asCurrentUser;
+      // Opt-in full-rule payload for the native export flow — the SO scan already holds `rule`
+      // in memory, so this is one flag, not N extra calls.
+      const includeRule = (request.query as { includeRule?: string })?.includeRule === 'true';
       try {
-        const monitorIds = rules.map((r) => r.monitorId).filter((id): id is string => !!id);
-        if (monitorIds.length > 0) {
-          const searchResp = await esClient.transport.request({
-            method: 'POST',
-            path: `${MONITOR_API}/_search`,
-            body: {
-              query: { ids: { values: monitorIds } },
-              _source: {
-                includes: [
-                  'monitor.enabled',
-                  'monitor.enabled_time',
-                  'monitor.last_update_time',
-                ],
+        const found = await soClient.find<DetectionRuleAttributes>({ type: TYPE, perPage: 1000 });
+        const rules = found.saved_objects.map((so) => ({
+          soId: so.id,
+          name: so.attributes.name,
+          mode: so.attributes.mode,
+          severity: so.attributes.severity,
+          index: so.attributes.rule?.index,
+          executionAlias: so.attributes.executionAlias,
+          monitorId: so.attributes.monitorId,
+          enabled: so.attributes.enabled ?? true,
+          createdAt: so.attributes.createdAt,
+          // v1.2.3 D8 additive fields — all read from data already in memory. `threat` is returned
+          // AS-IS from the SO rule (the W4c coverage-matrix contract); tags/riskScore likewise.
+          threat: (so.attributes.rule as any)?.threat,
+          riskScore: (so.attributes.rule as any)?.riskScore,
+          tags: (so.attributes.rule as any)?.tags,
+          updatedAt: so.updated_at,
+          sigmaEligible: canExportSigma(so.attributes.mode, so.attributes.rule),
+          ...(includeRule ? { rule: so.attributes.rule } : {}),
+          health: undefined as RuleHealthInfo | undefined, // computed below, after the live reads
+        }));
+
+        // Best-effort live reconciliation: the SO's `enabled` can drift from the monitor's actual
+        // state (e.g. someone toggled it directly in Alerting). Live wins when we can read it;
+        // any failure here must never fail the list request — the SO values just stand.
+        // v1.2.3 D8: the SAME search also carries enabled_time/last_update_time for the health
+        // block — zero extra round-trips (research_r6 A3).
+        const liveMeta = new Map<
+          string,
+          { enabled?: boolean; enabledTime?: number; lastUpdateTime?: number }
+        >();
+        try {
+          const monitorIds = rules.map((r) => r.monitorId).filter((id): id is string => !!id);
+          if (monitorIds.length > 0) {
+            const searchResp = await esClient.transport.request({
+              method: 'POST',
+              path: `${MONITOR_API}/_search`,
+              body: {
+                query: { ids: { values: monitorIds } },
+                _source: {
+                  includes: ['monitor.enabled', 'monitor.enabled_time', 'monitor.last_update_time'],
+                },
               },
-            },
-          });
-          const hits: any[] = (searchResp as any).body?.hits?.hits ?? [];
-          hits.forEach((hit) => {
-            const monitor = hit?._source?.monitor;
-            if (!monitor || typeof hit._id !== 'string') return;
-            liveMeta.set(hit._id, {
-              enabled: typeof monitor.enabled === 'boolean' ? monitor.enabled : undefined,
-              enabledTime:
-                typeof monitor.enabled_time === 'number' ? monitor.enabled_time : undefined,
-              lastUpdateTime:
-                typeof monitor.last_update_time === 'number'
-                  ? monitor.last_update_time
-                  : undefined,
             });
-          });
-          rules.forEach((r) => {
-            const live = liveMeta.get(r.monitorId)?.enabled;
-            if (typeof live === 'boolean') r.enabled = live;
-          });
+            const hits: any[] = (searchResp as any).body?.hits?.hits ?? [];
+            hits.forEach((hit) => {
+              const monitor = hit?._source?.monitor;
+              if (!monitor || typeof hit._id !== 'string') return;
+              liveMeta.set(hit._id, {
+                enabled: typeof monitor.enabled === 'boolean' ? monitor.enabled : undefined,
+                enabledTime:
+                  typeof monitor.enabled_time === 'number' ? monitor.enabled_time : undefined,
+                lastUpdateTime:
+                  typeof monitor.last_update_time === 'number'
+                    ? monitor.last_update_time
+                    : undefined,
+              });
+            });
+            rules.forEach((r) => {
+              const live = liveMeta.get(r.monitorId)?.enabled;
+              if (typeof live === 'boolean') r.enabled = live;
+            });
+          }
+        } catch (err) {
+          logger.warn(`tlsoc list: live enabled-state reconciliation skipped: ${err.message}`);
         }
-      } catch (err) {
-        logger.warn(`tlsoc list: live enabled-state reconciliation skipped: ${err.message}`);
-      }
 
-      // Health read 1 (best-effort): "Last run" — ONLY available for ENABLED monitors, via the
-      // scheduler stats' jobs_info (the engine has no run history at all — health.ts moduledoc).
-      let lastRuns: Record<string, number> = {};
-      try {
-        const statsResp = await esClient.transport.request({
-          method: 'GET',
-          path: '/_plugins/_alerting/stats',
+        // Health read 1 (best-effort): "Last run" — ONLY available for ENABLED monitors, via the
+        // scheduler stats' jobs_info (the engine has no run history at all — health.ts moduledoc).
+        let lastRuns: Record<string, number> = {};
+        try {
+          const statsResp = await esClient.transport.request({
+            method: 'GET',
+            path: '/_plugins/_alerting/stats',
+          });
+          lastRuns = foldJobsInfo((statsResp as any).body);
+        } catch (err) {
+          logger.warn(`tlsoc list: alerting stats (last run) skipped: ${err.message}`);
+        }
+
+        // Health read 2 (best-effort): live failures — ONE alerts-API pass filtered to ERROR
+        // alerts, folded per monitor by the pure helper (un-ended = still failing). Same 1000
+        // honesty cap as everywhere else this plugin reads the alerts API.
+        let lastErrors: Record<string, { message: string; at?: number }> = {};
+        try {
+          const alertsResp = await esClient.transport.request({
+            method: 'GET',
+            path: '/_plugins/_alerting/monitors/alerts',
+            querystring: { size: 1000, alertState: 'ERROR' },
+          });
+          lastErrors = foldErrorAlerts((alertsResp as any).body?.alerts ?? []);
+        } catch (err) {
+          logger.warn(`tlsoc list: ERROR-alert health fold skipped: ${err.message}`);
+        }
+
+        rules.forEach((r) => {
+          const meta = liveMeta.get(r.monitorId);
+          r.health = computeRuleHealth({
+            enabled: r.enabled,
+            lastRun: lastRuns[r.monitorId],
+            lastError: lastErrors[r.monitorId],
+            enabledTime: meta?.enabledTime,
+            lastUpdateTime: meta?.lastUpdateTime,
+          });
         });
-        lastRuns = foldJobsInfo((statsResp as any).body);
+
+        rules.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+        return response.ok({ body: { rules } });
       } catch (err) {
-        logger.warn(`tlsoc list: alerting stats (last run) skipped: ${err.message}`);
-      }
-
-      // Health read 2 (best-effort): live failures — ONE alerts-API pass filtered to ERROR
-      // alerts, folded per monitor by the pure helper (un-ended = still failing). Same 1000
-      // honesty cap as everywhere else this plugin reads the alerts API.
-      let lastErrors: Record<string, { message: string; at?: number }> = {};
-      try {
-        const alertsResp = await esClient.transport.request({
-          method: 'GET',
-          path: '/_plugins/_alerting/monitors/alerts',
-          querystring: { size: 1000, alertState: 'ERROR' },
+        if (isWorkspaceAccessError(err)) return workspaceForbidden(response);
+        logger.error(`tlsoc list: ${err.message}`);
+        return response.customError({
+          statusCode: 500,
+          body: { message: `Could not list detections: ${err.message}` },
         });
-        lastErrors = foldErrorAlerts((alertsResp as any).body?.alerts ?? []);
-      } catch (err) {
-        logger.warn(`tlsoc list: ERROR-alert health fold skipped: ${err.message}`);
       }
-
-      rules.forEach((r) => {
-        const meta = liveMeta.get(r.monitorId);
-        r.health = computeRuleHealth({
-          enabled: r.enabled,
-          lastRun: lastRuns[r.monitorId],
-          lastError: lastErrors[r.monitorId],
-          enabledTime: meta?.enabledTime,
-          lastUpdateTime: meta?.lastUpdateTime,
-        });
-      });
-
-      rules.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
-      return response.ok({ body: { rules } });
-    } catch (err) {
-      if (isWorkspaceAccessError(err)) return workspaceForbidden(response);
-      logger.error(`tlsoc list: ${err.message}`);
-      return response.customError({ statusCode: 500, body: { message: `Could not list detections: ${err.message}` } });
     }
-  });
+  );
 
   // GET ONE — GET /api/tlsoc/detection/monitors/{soId} (for edit hydration)
-  router.get({ path: '/api/tlsoc/detection/monitors/{soId}', validate: idParam }, async (context, request, response) => {
-    const soClient = context.core.savedObjects.client;
-    const { soId } = request.params as { soId: string };
-    try {
-      const so = await soClient.get<DetectionRuleAttributes>(TYPE, soId);
-      const a = so.attributes;
-      return response.ok({
-        body: {
-          soId: so.id,
-          name: a.name,
-          mode: a.mode,
-          severity: a.severity,
-          rule: a.rule,
-          monitorId: a.monitorId,
-          executionAlias: a.executionAlias,
-          enabled: a.enabled ?? true,
-        },
-      });
-    } catch (err) {
-      if (err?.output?.statusCode === 404 || err?.statusCode === 404) {
-        return response.notFound({ body: { message: `Detection ${soId} not found.` } });
+  router.get(
+    { path: '/api/tlsoc/detection/monitors/{soId}', validate: idParam },
+    async (context, request, response) => {
+      const soClient = context.core.savedObjects.client;
+      const { soId } = request.params as { soId: string };
+      try {
+        const so = await soClient.get<DetectionRuleAttributes>(TYPE, soId);
+        const a = so.attributes;
+        return response.ok({
+          body: {
+            soId: so.id,
+            name: a.name,
+            mode: a.mode,
+            severity: a.severity,
+            rule: a.rule,
+            monitorId: a.monitorId,
+            executionAlias: a.executionAlias,
+            enabled: a.enabled ?? true,
+          },
+        });
+      } catch (err) {
+        if (err?.output?.statusCode === 404 || err?.statusCode === 404) {
+          return response.notFound({ body: { message: `Detection ${soId} not found.` } });
+        }
+        logger.error(`tlsoc get: ${err.message}`);
+        return response.customError({
+          statusCode: 500,
+          body: { message: `Could not load detection: ${err.message}` },
+        });
       }
-      logger.error(`tlsoc get: ${err.message}`);
-      return response.customError({ statusCode: 500, body: { message: `Could not load detection: ${err.message}` } });
     }
-  });
+  );
 
   // UPDATE — PUT /api/tlsoc/detection/monitors/{soId}
   router.put(
@@ -1029,7 +1058,12 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
             body: { message: `Another detection named "${name}" already exists.` },
           });
         }
-        ({ monitor, executionAlias, executionTargets } = await prepareMonitor(esClient, logger, mode, rule));
+        ({ monitor, executionAlias, executionTargets } = await prepareMonitor(
+          esClient,
+          logger,
+          mode,
+          rule
+        ));
         monitor.enabled = nextEnabled;
         // v1.2.3 D5: re-snapshot BEFORE the monitor write — termField/historyWindow/filter may
         // have changed (an edit redefines the rule), and the lookup doc must exist before the
@@ -1056,7 +1090,10 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
         }
       } catch (err) {
         if (err instanceof RouteError) {
-          return response.customError({ statusCode: err.statusCode, body: { message: err.message } });
+          return response.customError({
+            statusCode: err.statusCode,
+            body: { message: err.message },
+          });
         }
         return response.customError({ statusCode: 500, body: { message: err.message } });
       }
@@ -1070,7 +1107,10 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
       let oldBody: any;
       let nextMonitorId = monitorId;
       try {
-        const cur = await esClient.transport.request({ method: 'GET', path: `${MONITOR_API}/${monitorId}` });
+        const cur = await esClient.transport.request({
+          method: 'GET',
+          path: `${MONITOR_API}/${monitorId}`,
+        });
         oldBody = (cur as any).body?.monitor;
         const crossKind =
           typeof oldBody?.monitor_type === 'string' &&
@@ -1098,7 +1138,10 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
         logger.error(`tlsoc update: monitor write failed: ${err.message}`);
         return response.customError({
           statusCode: err.meta?.statusCode ?? 500,
-          body: { message: `Could not update detection: ${err.message}`, attributes: err.meta?.body },
+          body: {
+            message: `Could not update detection: ${err.message}`,
+            attributes: err.meta?.body,
+          },
         });
       }
       const swappedMonitor = nextMonitorId !== monitorId;
@@ -1153,7 +1196,9 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
         }
         return response.customError({
           statusCode: 500,
-          body: { message: `Could not record the updated rule; the monitor was reverted: ${err.message}` },
+          body: {
+            message: `Could not record the updated rule; the monitor was reverted: ${err.message}`,
+          },
         });
       }
 
@@ -1231,7 +1276,10 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
       const monitorId = so.attributes.monitorId;
 
       try {
-        const cur = await esClient.transport.request({ method: 'GET', path: `${MONITOR_API}/${monitorId}` });
+        const cur = await esClient.transport.request({
+          method: 'GET',
+          path: `${MONITOR_API}/${monitorId}`,
+        });
         const monitor = (cur as any).body?.monitor;
         if (!monitor) throw new Error('Alerting returned no monitor body');
         const seqNo = (cur as any).body?._seq_no;
@@ -1247,7 +1295,9 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
         logger.error(`tlsoc toggle: monitor PUT failed: ${err.message}`);
         return response.customError({
           statusCode: err.meta?.statusCode ?? 500,
-          body: { message: `Could not ${enabled ? 'enable' : 'disable'} the detection: ${err.message}` },
+          body: {
+            message: `Could not ${enabled ? 'enable' : 'disable'} the detection: ${err.message}`,
+          },
         });
       }
 
@@ -1323,102 +1373,117 @@ export function registerMonitorRoutes(router: IRouter, logger: Logger, auth?: Ht
   );
 
   // DELETE — DELETE /api/tlsoc/detection/monitors/{soId}
-  router.delete({ path: '/api/tlsoc/detection/monitors/{soId}', validate: idParam }, async (context, request, response) => {
-    if (!callerHasAnyRole(request, auth, DETECTION_WRITERS)) {
-      return forbidden(response, 'delete detections');
-    }
-    const soClient = context.core.savedObjects.client;
-    const esClient = context.core.opensearch.client.asCurrentUser;
-    const { soId } = request.params as { soId: string };
+  router.delete(
+    { path: '/api/tlsoc/detection/monitors/{soId}', validate: idParam },
+    async (context, request, response) => {
+      if (!callerHasAnyRole(request, auth, DETECTION_WRITERS)) {
+        return forbidden(response, 'delete detections');
+      }
+      const soClient = context.core.savedObjects.client;
+      const esClient = context.core.opensearch.client.asCurrentUser;
+      const { soId } = request.params as { soId: string };
 
-    let so;
-    try {
-      so = await soClient.get<DetectionRuleAttributes>(TYPE, soId);
-    } catch (err) {
-      return response.notFound({ body: { message: `Detection ${soId} not found.` } });
-    }
-    const { monitorId, executionAlias, executionTargets, rule } = so.attributes;
+      let so;
+      try {
+        so = await soClient.get<DetectionRuleAttributes>(TYPE, soId);
+      } catch (err) {
+        return response.notFound({ body: { message: `Detection ${soId} not found.` } });
+      }
+      const { monitorId, executionAlias, executionTargets, rule } = so.attributes;
 
-    // Delete the monitor first (tolerate already-gone so delete is idempotent), then the SO.
-    try {
-      await esClient.transport.request({ method: 'DELETE', path: `${MONITOR_API}/${monitorId}` });
-    } catch (err) {
-      if ((err.meta?.statusCode ?? err.statusCode) !== 404) {
-        logger.error(`tlsoc delete: monitor delete failed: ${err.message}`);
+      // Delete the monitor first (tolerate already-gone so delete is idempotent), then the SO.
+      try {
+        await esClient.transport.request({ method: 'DELETE', path: `${MONITOR_API}/${monitorId}` });
+      } catch (err) {
+        if ((err.meta?.statusCode ?? err.statusCode) !== 404) {
+          logger.error(`tlsoc delete: monitor delete failed: ${err.message}`);
+          return response.customError({
+            statusCode: err.meta?.statusCode ?? 500,
+            body: { message: `Could not delete the detection's monitor: ${err.message}` },
+          });
+        }
+      }
+      try {
+        await soClient.delete(TYPE, soId);
+      } catch (err) {
+        logger.error(`tlsoc delete: SO delete failed: ${err.message}`);
         return response.customError({
-          statusCode: err.meta?.statusCode ?? 500,
-          body: { message: `Could not delete the detection's monitor: ${err.message}` },
+          statusCode: 500,
+          body: { message: `Could not delete detection: ${err.message}` },
         });
       }
-    }
-    try {
-      await soClient.delete(TYPE, soId);
-    } catch (err) {
-      logger.error(`tlsoc delete: SO delete failed: ${err.message}`);
-      return response.customError({ statusCode: 500, body: { message: `Could not delete detection: ${err.message}` } });
-    }
 
-    // v1.2.3 D5: a new-terms rule owns a seen-state doc — drop it with the rule (best-effort; the
-    // id is persisted on the rule and always recomputable from soId + termField).
-    if (so.attributes.mode === 'new_terms') {
-      const docId =
-        ((so.attributes.rule as any)?.stateDocId as string) ||
-        newTermsStateDocId(soId, String((so.attributes.rule as any)?.termField ?? ''));
-      await deleteSeenValuesDoc(esClient, docId).catch((err: any) =>
-        logger.warn(`tlsoc delete: seen-state cleanup for ${docId} skipped: ${err.message}`)
-      );
-    }
+      // v1.2.3 D5: a new-terms rule owns a seen-state doc — drop it with the rule (best-effort; the
+      // id is persisted on the rule and always recomputable from soId + termField).
+      if (so.attributes.mode === 'new_terms') {
+        const docId =
+          ((so.attributes.rule as any)?.stateDocId as string) ||
+          newTermsStateDocId(soId, String((so.attributes.rule as any)?.termField ?? ''));
+        await deleteSeenValuesDoc(esClient, docId).catch((err: any) =>
+          logger.warn(`tlsoc delete: seen-state cleanup for ${docId} skipped: ${err.message}`)
+        );
+      }
 
-    // Alias orphan cleanup: drop aliases only if no OTHER rule still uses them (TLSOC removes only
-    // what it backfilled — aliases the user's Logstash template adds to future indices are theirs).
-    // Covers BOTH the legacy pattern-level `executionAlias` (pre-hotfix rules that actually created
-    // it) and the WS-hotfix per-index `executionTargets` (which may not correspond to `rule.index`
-    // at all, so each is removed via a wildcard index target rather than assuming `rule.index`).
-    if (executionAlias || (executionTargets && executionTargets.length > 0)) {
-      try {
-        const others = await soClient.find<DetectionRuleAttributes>({ type: TYPE, perPage: 1000 });
+      // Alias orphan cleanup: drop aliases only if no OTHER rule still uses them (TLSOC removes only
+      // what it backfilled — aliases the user's Logstash template adds to future indices are theirs).
+      // Covers BOTH the legacy pattern-level `executionAlias` (pre-hotfix rules that actually created
+      // it) and the WS-hotfix per-index `executionTargets` (which may not correspond to `rule.index`
+      // at all, so each is removed via a wildcard index target rather than assuming `rule.index`).
+      if (executionAlias || (executionTargets && executionTargets.length > 0)) {
+        try {
+          const others = await soClient.find<DetectionRuleAttributes>({
+            type: TYPE,
+            perPage: 1000,
+          });
 
-        if (executionAlias && rule?.index) {
-          const stillUsed = others.saved_objects.some((o) => o.attributes.executionAlias === executionAlias);
-          if (!stillUsed) {
-            await esClient.transport
-              .request({
-                method: 'POST',
-                path: '/_aliases',
-                body: { actions: [{ remove: { index: rule.index, alias: executionAlias } }] },
-              })
-              .catch((err: any) =>
-                logger.warn(`tlsoc delete: alias cleanup for ${executionAlias} skipped: ${err.message}`)
-              );
-          }
-        }
-
-        if (executionTargets && executionTargets.length > 0) {
-          const stillUsedTargets = new Set<string>();
-          others.saved_objects.forEach((o) =>
-            (o.attributes.executionTargets ?? []).forEach((t) => stillUsedTargets.add(t))
-          );
-          const toRemove = executionTargets.filter((t) => !stillUsedTargets.has(t));
-          await Promise.all(
-            toRemove.map((alias) =>
-              esClient.transport
+          if (executionAlias && rule?.index) {
+            const stillUsed = others.saved_objects.some(
+              (o) => o.attributes.executionAlias === executionAlias
+            );
+            if (!stillUsed) {
+              await esClient.transport
                 .request({
                   method: 'POST',
                   path: '/_aliases',
-                  // Removed via a wildcard index target — we don't track which concrete index each
-                  // per-index alias is attached to, and the alias name isn't reversible to it.
-                  body: { actions: [{ remove: { index: '*', alias } }] },
+                  body: { actions: [{ remove: { index: rule.index, alias: executionAlias } }] },
                 })
                 .catch((err: any) =>
-                  logger.warn(`tlsoc delete: execution-target alias cleanup for ${alias} skipped: ${err.message}`)
-                )
-            )
-          );
+                  logger.warn(
+                    `tlsoc delete: alias cleanup for ${executionAlias} skipped: ${err.message}`
+                  )
+                );
+            }
+          }
+
+          if (executionTargets && executionTargets.length > 0) {
+            const stillUsedTargets = new Set<string>();
+            others.saved_objects.forEach((o) =>
+              (o.attributes.executionTargets ?? []).forEach((t) => stillUsedTargets.add(t))
+            );
+            const toRemove = executionTargets.filter((t) => !stillUsedTargets.has(t));
+            await Promise.all(
+              toRemove.map((alias) =>
+                esClient.transport
+                  .request({
+                    method: 'POST',
+                    path: '/_aliases',
+                    // Removed via a wildcard index target — we don't track which concrete index each
+                    // per-index alias is attached to, and the alias name isn't reversible to it.
+                    body: { actions: [{ remove: { index: '*', alias } }] },
+                  })
+                  .catch((err: any) =>
+                    logger.warn(
+                      `tlsoc delete: execution-target alias cleanup for ${alias} skipped: ${err.message}`
+                    )
+                  )
+              )
+            );
+          }
+        } catch (err) {
+          logger.warn(`tlsoc delete: alias cleanup skipped: ${err.message}`);
         }
-      } catch (err) {
-        logger.warn(`tlsoc delete: alias cleanup skipped: ${err.message}`);
       }
+      return response.ok({ body: { deleted: true } });
     }
-    return response.ok({ body: { deleted: true } });
-  });
+  );
 }

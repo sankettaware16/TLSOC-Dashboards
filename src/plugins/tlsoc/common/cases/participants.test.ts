@@ -6,7 +6,13 @@
 import { caseReporter, deriveParticipants } from './participants';
 
 const comment = (author: string) => ({ id: 'x', author, text: 't', createdAt: 'now' });
-const act = (actor: string) => ({ id: 'x', type: 'edited' as const, actor, summary: 's', createdAt: 'now' });
+const act = (actor: string) => ({
+  id: 'x',
+  type: 'edited' as const,
+  actor,
+  summary: 's',
+  createdAt: 'now',
+});
 
 describe('caseReporter', () => {
   test('returns createdBy when present', () => {
@@ -35,8 +41,8 @@ describe('deriveParticipants (decision pinned here)', () => {
   });
 
   test('keeps the legacy analyst placeholder (honest about what was recorded)', () => {
-    expect(deriveParticipants({ activity: [act('analyst')], comments: [comment('admin')] })).toEqual(
-      ['admin', 'analyst']
-    );
+    expect(
+      deriveParticipants({ activity: [act('analyst')], comments: [comment('admin')] })
+    ).toEqual(['admin', 'analyst']);
   });
 });

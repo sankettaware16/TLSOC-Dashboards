@@ -8,12 +8,7 @@ import { loggerMock } from '@osd/logging/target/mocks';
 import { HttpAuth, RequestHandler } from '../../../../core/server';
 import { needsExecutionTargetSync, normalizeRuleTags, registerMonitorRoutes } from './monitors';
 import { bootstrapSeenValues, deleteSeenValuesDoc } from '../lib/new_terms_state';
-import {
-  applyExceptionsToLucene,
-  ExceptionEntry,
-} from '../../common/detection/exceptions';
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { applyExceptionsToLucene, ExceptionEntry } from '../../common/detection/exceptions';
 
 // v1.2.3 D5: the seen-state module is mocked so these route tests pin the LIFECYCLE (bootstrap
 // before monitor POST, rollback, cleanup) without re-testing the module's own cluster calls
@@ -27,13 +22,13 @@ const TYPE = 'tlsoc-detection-rule';
 
 /** Fake auth: always resolves to an authenticated caller with the given backend roles. */
 const authWithRoles = (backendRoles: string[]): HttpAuth =>
-  ({
+  (({
     get: jest.fn().mockReturnValue({
       status: 'authenticated',
       state: { authInfo: { backend_roles: backendRoles } },
     }),
     isAuthenticated: jest.fn(),
-  } as unknown) as HttpAuth;
+  } as unknown) as HttpAuth);
 
 /** A stateful (bucket-level) rule body — avoids prepareMonitor's alias/cat.indices path entirely. */
 const statefulRule = {
@@ -183,11 +178,10 @@ describe('registerMonitorRoutes', () => {
       const putCall = transportRequest.mock.calls.find((c: any[]) => c[0].method === 'PUT');
       expect(putCall![0].body.enabled).toBe(false);
 
-      expect(soCreate).toHaveBeenCalledWith(
-        TYPE,
-        expect.objectContaining({ enabled: false }),
-        { id: 'so1', overwrite: true }
-      );
+      expect(soCreate).toHaveBeenCalledWith(TYPE, expect.objectContaining({ enabled: false }), {
+        id: 'so1',
+        overwrite: true,
+      });
       expect(response.ok).toHaveBeenCalled();
     });
   });
@@ -227,8 +221,28 @@ describe('registerMonitorRoutes', () => {
 
       const soFind = jest.fn().mockResolvedValue({
         saved_objects: [
-          { id: 'so1', attributes: { name: 'A', mode: 'stateful', severity: 'high', monitorId: 'm1', enabled: true, createdAt: '2026-01-01T00:00:00.000Z' } },
-          { id: 'so2', attributes: { name: 'B', mode: 'stateful', severity: 'low', monitorId: 'm2', enabled: true, createdAt: '2026-01-02T00:00:00.000Z' } },
+          {
+            id: 'so1',
+            attributes: {
+              name: 'A',
+              mode: 'stateful',
+              severity: 'high',
+              monitorId: 'm1',
+              enabled: true,
+              createdAt: '2026-01-01T00:00:00.000Z',
+            },
+          },
+          {
+            id: 'so2',
+            attributes: {
+              name: 'B',
+              mode: 'stateful',
+              severity: 'low',
+              monitorId: 'm2',
+              enabled: true,
+              createdAt: '2026-01-02T00:00:00.000Z',
+            },
+          },
         ],
       });
       const transportRequest = jest.fn().mockResolvedValue({
@@ -260,7 +274,17 @@ describe('registerMonitorRoutes', () => {
 
       const soFind = jest.fn().mockResolvedValue({
         saved_objects: [
-          { id: 'so1', attributes: { name: 'A', mode: 'stateful', severity: 'high', monitorId: 'm1', enabled: false, createdAt: '2026-01-01T00:00:00.000Z' } },
+          {
+            id: 'so1',
+            attributes: {
+              name: 'A',
+              mode: 'stateful',
+              severity: 'high',
+              monitorId: 'm1',
+              enabled: false,
+              createdAt: '2026-01-01T00:00:00.000Z',
+            },
+          },
         ],
       });
       const transportRequest = jest.fn().mockRejectedValue(new Error('cluster unavailable'));
@@ -483,11 +507,13 @@ describe('registerMonitorRoutes', () => {
       const handler = findHandler(router, 'post', '/api/tlsoc/detection/monitors');
       const soFind = jest.fn().mockResolvedValue({ saved_objects: [] });
       const soCreate = jest.fn().mockResolvedValue({ id: 'so1' });
-      const transportRequest = jest.fn().mockImplementation(({ path }: any) =>
-        String(path).includes('/_validate/query')
-          ? Promise.resolve({ body: validateBody })
-          : Promise.resolve({ body: { _id: 'm1' } })
-      );
+      const transportRequest = jest
+        .fn()
+        .mockImplementation(({ path }: any) =>
+          String(path).includes('/_validate/query')
+            ? Promise.resolve({ body: validateBody })
+            : Promise.resolve({ body: { _id: 'm1' } })
+        );
       const context = makeContext({
         soClient: { find: soFind, create: soCreate },
         esClient: { transport: { request: transportRequest } },
@@ -503,7 +529,7 @@ describe('registerMonitorRoutes', () => {
 
     it('invalid Lucene 400s with the cluster parse error surfaced; no monitor is created', async () => {
       const parseError =
-        "ParseException[Cannot parse 'url.path:(': Encountered \"<EOF>\" at line 1, column 10.]";
+        'ParseException[Cannot parse \'url.path:(\': Encountered "<EOF>" at line 1, column 10.]';
       const { handler, context, response, transportRequest } = createSetup({
         valid: false,
         _shards: { total: 1, successful: 1, failed: 0 },
@@ -792,9 +818,7 @@ describe('registerMonitorRoutes', () => {
       groupBy: ['geo.country'],
     });
 
-    function createSetup(
-      overrides: { soCreate?: jest.Mock; concreteIndices?: string[] } = {}
-    ) {
+    function createSetup(overrides: { soCreate?: jest.Mock; concreteIndices?: string[] } = {}) {
       registerMonitorRoutes(router, logger, writerAuth);
       const handler = findHandler(router, 'post', '/api/tlsoc/detection/monitors');
       const soFind = jest.fn().mockResolvedValue({ saved_objects: [] });
@@ -1032,7 +1056,11 @@ describe('registerMonitorRoutes', () => {
         expect.arrayContaining([
           {
             terms: {
-              'dns.question.name': { index: 'tlsoc-value-lists', id: 'bad_domains', path: 'values' },
+              'dns.question.name': {
+                index: 'tlsoc-value-lists',
+                id: 'bad_domains',
+                path: 'values',
+              },
             },
           },
         ])
@@ -1049,11 +1077,13 @@ describe('registerMonitorRoutes', () => {
       const handler = findHandler(router, 'post', '/api/tlsoc/detection/monitors');
       const notFound: any = new Error('not found');
       notFound.meta = { statusCode: 404 };
-      const transportRequest = jest.fn().mockImplementation(({ path }: any) =>
-        String(path).startsWith('/tlsoc-value-lists/_doc/')
-          ? Promise.reject(notFound)
-          : Promise.resolve({ body: { _id: 'm1' } })
-      );
+      const transportRequest = jest
+        .fn()
+        .mockImplementation(({ path }: any) =>
+          String(path).startsWith('/tlsoc-value-lists/_doc/')
+            ? Promise.reject(notFound)
+            : Promise.resolve({ body: { _id: 'm1' } })
+        );
       const context = makeContext({
         soClient: { find: jest.fn().mockResolvedValue({ saved_objects: [] }) },
         esClient: { transport: { request: transportRequest } },
@@ -1099,9 +1129,7 @@ describe('registerMonitorRoutes', () => {
         if (path === '/_aliases') return Promise.resolve({ body: { acknowledged: true } });
         return Promise.resolve({ body: { _id: 'm1' } });
       });
-      const catIndices = jest
-        .fn()
-        .mockResolvedValue({ body: [{ index: 'security-1' }] });
+      const catIndices = jest.fn().mockResolvedValue({ body: [{ index: 'security-1' }] });
       const fieldCaps = jest.fn().mockResolvedValue({
         body: {
           indices: ['security-1'],
@@ -1302,9 +1330,7 @@ describe('registerMonitorRoutes', () => {
 
       expect(response.badRequest).toHaveBeenCalledWith({
         body: {
-          message: expect.stringContaining(
-            'the rule type cannot be changed after creation'
-          ),
+          message: expect.stringContaining('the rule type cannot be changed after creation'),
         },
       });
       const message = (response.badRequest as jest.Mock).mock.calls[0][0].body.message;
@@ -1407,11 +1433,10 @@ describe('registerMonitorRoutes', () => {
       );
 
       // The SO records the REPLACEMENT id (the LIST/GET-ONE/alerts joins all read this field).
-      expect(soCreate).toHaveBeenCalledWith(
-        TYPE,
-        expect.objectContaining({ monitorId: 'm2' }),
-        { id: 'so1', overwrite: true }
-      );
+      expect(soCreate).toHaveBeenCalledWith(TYPE, expect.objectContaining({ monitorId: 'm2' }), {
+        id: 'so1',
+        overwrite: true,
+      });
 
       // The superseded monitor is deleted ONLY AFTER both writes succeeded (BLOCKING-1 order).
       const deleteIdx = transportRequest.mock.calls.findIndex(
@@ -1508,14 +1533,11 @@ describe('registerMonitorRoutes', () => {
           (c: any[]) => c[0].method === 'POST' && c[0].path === MONITORS
         )
       ).toBe(false);
-      expect(
-        transportRequest.mock.calls.some((c: any[]) => c[0].method === 'DELETE')
-      ).toBe(false);
-      expect(soCreate).toHaveBeenCalledWith(
-        TYPE,
-        expect.objectContaining({ monitorId: 'm1' }),
-        { id: 'so1', overwrite: true }
-      );
+      expect(transportRequest.mock.calls.some((c: any[]) => c[0].method === 'DELETE')).toBe(false);
+      expect(soCreate).toHaveBeenCalledWith(TYPE, expect.objectContaining({ monitorId: 'm1' }), {
+        id: 'so1',
+        overwrite: true,
+      });
       expect((response.ok as jest.Mock).mock.calls[0][0].body.id).toBe('m1');
     });
   });
@@ -1955,11 +1977,7 @@ describe('registerMonitorRoutes', () => {
     describe('_tags route — the minimal-touch tag write', () => {
       function tagsSetup() {
         registerMonitorRoutes(router, logger, writerAuth);
-        const handler = findHandler(
-          router,
-          'post',
-          '/api/tlsoc/detection/monitors/{soId}/_tags'
-        );
+        const handler = findHandler(router, 'post', '/api/tlsoc/detection/monitors/{soId}/_tags');
         const soGet = jest.fn().mockResolvedValue({
           id: 'so1',
           attributes: {
@@ -2033,11 +2051,7 @@ describe('registerMonitorRoutes', () => {
 
       it('denies a caller without a DETECTION_WRITERS role', async () => {
         registerMonitorRoutes(router, logger, authWithRoles(['tlsoc_l1']));
-        const handler = findHandler(
-          router,
-          'post',
-          '/api/tlsoc/detection/monitors/{soId}/_tags'
-        );
+        const handler = findHandler(router, 'post', '/api/tlsoc/detection/monitors/{soId}/_tags');
         const response = httpServerMock.createResponseFactory();
         await handler(
           makeContext(),
@@ -2083,9 +2097,7 @@ describe('registerMonitorRoutes', () => {
     });
 
     it('splits the indicator_match hybrid on listMode: inline in, lookup out', () => {
-      expect(needsExecutionTargetSync(attrs('indicator_match', { listMode: 'inline' }))).toBe(
-        true
-      );
+      expect(needsExecutionTargetSync(attrs('indicator_match', { listMode: 'inline' }))).toBe(true);
       expect(needsExecutionTargetSync(attrs('indicator_match', { listMode: 'lookup' }))).toBe(
         false
       );

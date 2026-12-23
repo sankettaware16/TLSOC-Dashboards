@@ -23,9 +23,9 @@ export const KafkaTile: React.FC = () => (
         </EuiText>
         <EuiText size="xs" color="subdued">
           <p style={{ marginBottom: 0 }}>
-            Broker health, topic list and consumer-lag come from a Kafka-admin integration (planned).
-            TLSOC measures pipeline health from what has already landed in OpenSearch — ingest lag,
-            freshness, and silent-source detection above.
+            Broker health, topic list and consumer-lag come from a Kafka-admin integration
+            (planned). TLSOC measures pipeline health from what has already landed in OpenSearch —
+            ingest lag, freshness, and silent-source detection above.
           </p>
         </EuiText>
       </EuiFlexItem>

@@ -108,9 +108,8 @@ export function PplPreviewTable({ preview }: { preview: PplPreviewData }) {
       <EuiText size="xs" color="subdued">
         <p>
           Preview is advisory — the saved rule is authoritative. The preview may include groups
-          where a group-by field is missing (shown as {EM_DASH}); the saved rule skips those
-          groups. The preview applies no alert dedup or suppression, and dc() counts are
-          approximate.
+          where a group-by field is missing (shown as {EM_DASH}); the saved rule skips those groups.
+          The preview applies no alert dedup or suppression, and dc() counts are approximate.
         </p>
       </EuiText>
     </>

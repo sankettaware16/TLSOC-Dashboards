@@ -8,19 +8,17 @@ import { loggerMock } from '@osd/logging/target/mocks';
 import { HttpAuth, RequestHandler } from '../../../../core/server';
 import { registerCaseRoutes } from './cases';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const ALERTS_LIST_PATH = '/_plugins/_alerting/monitors/alerts';
 
 /** Fake auth: always resolves to an authenticated caller with the given backend roles. */
 const authWithRoles = (backendRoles: string[]): HttpAuth =>
-  ({
+  (({
     get: jest.fn().mockReturnValue({
       status: 'authenticated',
       state: { authInfo: { backend_roles: backendRoles } },
     }),
     isAuthenticated: jest.fn(),
-  } as unknown) as HttpAuth;
+  } as unknown) as HttpAuth);
 
 function findHandler(
   router: ReturnType<typeof httpServiceMock.createRouter>,
@@ -298,7 +296,11 @@ describe('registerCaseRoutes — PUT reopen (Closed → In Progress) creates dis
     jest.clearAllMocks();
   });
 
-  const setup = (opts: { linked?: string[]; listAlerts?: any[]; createImpl?: () => Promise<any> }) => {
+  const setup = (opts: {
+    linked?: string[];
+    listAlerts?: any[];
+    createImpl?: () => Promise<any>;
+  }) => {
     registerCaseRoutes(router, logger, statusAuth);
     const handler = findHandler(router, 'put', '/api/tlsoc/cases/{id}');
     const linked = opts.linked ?? ['a1', 'a2', 'a3'];

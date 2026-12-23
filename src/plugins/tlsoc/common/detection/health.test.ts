@@ -5,8 +5,6 @@
 
 import { computeRuleHealth, foldErrorAlerts, foldJobsInfo } from './health';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /** A raw get-alerts-API ERROR alert as the engine really emits it (research_r2 §f evidence). */
 const errorAlert = (overrides: Record<string, any> = {}) => ({
   id: 'error-alert-7Uq5ZZ8B5XwSW2UmUkhT', // the real 'error-alert-' id prefix — must be tolerated
@@ -24,8 +22,7 @@ describe('foldErrorAlerts', () => {
   it('folds an UN-ENDED ERROR alert into lastError {message, at=start_time}', () => {
     const out = foldErrorAlerts([errorAlert()]);
     expect(out.m1).toEqual({
-      message:
-        'IndexNotFoundException[no such index [opensearch_dashboards_sample_data_logs]]',
+      message: 'IndexNotFoundException[no such index [opensearch_dashboards_sample_data_logs]]',
       at: 1784129651894,
     });
   });
@@ -115,9 +112,9 @@ describe('foldJobsInfo', () => {
     expect(foldJobsInfo(null)).toEqual({});
     expect(foldJobsInfo({})).toEqual({});
     expect(foldJobsInfo({ nodes: 'nope' })).toEqual({});
-    expect(foldJobsInfo({ nodes: { a: { jobs_info: { m1: { last_execution_time: 'x' } } } } })).toEqual(
-      {}
-    );
+    expect(
+      foldJobsInfo({ nodes: { a: { jobs_info: { m1: { last_execution_time: 'x' } } } } })
+    ).toEqual({});
   });
 });
 

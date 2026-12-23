@@ -1,0 +1,53 @@
+# TLSOC — OpenID Connect authentication config example
+# Copy this file, fill in your values, then apply with securityadmin.sh (see authentication-guide.md).
+#
+# OIDC replaces password login with your university's Identity Provider (Keycloak, Azure AD,
+# Google Workspace, Okta, etc.). Users click "Log in" and are redirected to the IdP.
+#
+# Prerequisites:
+#   - An OIDC client registered with your IdP (client_id + client_secret)
+#   - The IdP's .well-known/openid-configuration URL
+#
+# IMPORTANT: You must ALSO change the Dashboards config (opensearch_dashboards.yml) —
+# see the authentication guide for the required Dashboards-side settings.
+
+---
+_meta:
+  type: "config"
+  config_version: 2
+
+config:
+  dynamic:
+    authc:
+      # Keep internal_auth so the admin account works for API calls and recovery.
+      internal_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 0
+        http_authenticator:
+          type: basic
+          challenge: false
+        authentication_backend:
+          type: internal
+
+      openid_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 1
+        http_authenticator:
+          type: openid
+          challenge: false
+          config:
+            # --- IdP discovery URL ---
+            openid_connect_url: "https://idp.example.edu/realms/university/.well-known/openid-configuration"
+
+            # --- OIDC client credentials (register with your IdP) ---
+            # client_id goes here; client_secret goes in the Dashboards config (see auth guide).
+
+            subject_key: "preferred_username"
+            roles_key: "roles"
+            # For Azure AD groups:
+            #   roles_key: "groups"
+
+        authentication_backend:
+          type: noop

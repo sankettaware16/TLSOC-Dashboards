@@ -285,9 +285,7 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
       [['color', A]]
     )
   );
-  rules.push(
-    rule('.euiLink:focus, .euiHeaderLogo:focus, .euiIcon:focus', [['background', tint]])
-  );
+  rules.push(rule('.euiLink:focus, .euiHeaderLogo:focus, .euiIcon:focus', [['background', tint]]));
   rules.push(
     rule('.euiLink.euiLink--primary:focus, .euiText a:not([class]):focus', [
       ['background-color', tint],
@@ -331,7 +329,12 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   );
 
   // Primary button families.
-  rules.push(rule('.euiButton--primary', [['color', A], ['border-color', A]]));
+  rules.push(
+    rule('.euiButton--primary', [
+      ['color', A],
+      ['border-color', A],
+    ])
+  );
   rules.push(
     rule('.euiButton--primary.euiButton--fill', [
       ['background-color', A],
@@ -342,7 +345,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiButton--primary.euiButton--fill:not([class*=isDisabled]):hover, .euiButton--primary.euiButton--fill:not([class*=isDisabled]):focus, .euiButton--primary.euiButton--fill:not([class*=isDisabled]):focus-within',
-      [['background-color', hover], ['border-color', hover]]
+      [
+        ['background-color', hover],
+        ['border-color', hover],
+      ]
     )
   );
   rules.push(
@@ -373,7 +379,12 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   );
   rules.push(rule('.euiButtonEmpty--primary', [['color', A]]));
   rules.push(rule('.euiButtonEmpty--primary:focus', [['background-color', a010]]));
-  rules.push(rule('.euiButtonIcon--primary', [['color', A], ['border-color', A]]));
+  rules.push(
+    rule('.euiButtonIcon--primary', [
+      ['color', A],
+      ['border-color', A],
+    ])
+  );
   rules.push(
     rule('.euiButtonIcon--primary.euiButtonIcon--fill', [
       ['background-color', A],
@@ -384,7 +395,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiButtonIcon--primary.euiButtonIcon--fill:not([class*=isDisabled]):hover, .euiButtonIcon--primary.euiButtonIcon--fill:not([class*=isDisabled]):focus, .euiButtonIcon--primary.euiButtonIcon--fill:not([class*=isDisabled]):focus-within',
-      [['background-color', hover], ['border-color', hover]]
+      [
+        ['background-color', hover],
+        ['border-color', hover],
+      ]
     )
   );
   rules.push(
@@ -417,17 +431,27 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiButtonGroupButton.euiButtonGroupButton--primary:not([class*=isDisabled]).euiButtonGroupButton-isSelected',
-      [['background-color', A], ['border-color', A], ['color', fillText]]
+      [
+        ['background-color', A],
+        ['border-color', A],
+        ['color', fillText],
+      ]
     )
   );
   rules.push(
     rule(
       '.euiButtonGroupButton.euiButtonGroupButton--primary:not([class*=isDisabled]).euiButtonGroupButton-isSelected:hover, .euiButtonGroupButton.euiButtonGroupButton--primary:not([class*=isDisabled]).euiButtonGroupButton-isSelected:focus, .euiButtonGroupButton.euiButtonGroupButton--primary:not([class*=isDisabled]).euiButtonGroupButton-isSelected:focus-within',
-      [['background-color', hover], ['border-color', hover]]
+      [
+        ['background-color', hover],
+        ['border-color', hover],
+      ]
     )
   );
   rules.push(
-    rule('.euiSplitButton .euiSplitButtonColor--primary', [['color', A], ['border-color', A]])
+    rule('.euiSplitButton .euiSplitButtonColor--primary', [
+      ['color', A],
+      ['border-color', A],
+    ])
   );
   rules.push(
     rule('.euiSplitButton .euiSplitButtonColor--primary.euiSplitButtonColor--fill', [
@@ -439,7 +463,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiSplitButton .euiSplitButtonColor--primary.euiSplitButtonColor--fill:not([class*=isDisabled]):hover, .euiSplitButton .euiSplitButtonColor--primary.euiSplitButtonColor--fill:not([class*=isDisabled]):focus, .euiSplitButton .euiSplitButtonColor--primary.euiSplitButtonColor--fill:not([class*=isDisabled]):focus-within',
-      [['background-color', hover], ['border-color', hover]]
+      [
+        ['background-color', hover],
+        ['border-color', hover],
+      ]
     )
   );
   rules.push(
@@ -476,7 +503,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
       regularFocus,
       isDark
         ? [['background-image', gradient]]
-        : [['background-image', gradient], ['box-shadow', focusShadowRegular]]
+        : [
+            ['background-image', gradient],
+            ['box-shadow', focusShadowRegular],
+          ]
     )
   );
   rules.push(
@@ -484,7 +514,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
       compressedFocus,
       isDark
         ? [['background-image', gradient]]
-        : [['background-image', gradient], ['box-shadow', focusShadowCompressed]]
+        : [
+            ['background-image', gradient],
+            ['box-shadow', focusShadowCompressed],
+          ]
     )
   );
   // The markdown textarea always sits inside the drop zone (markdown_editor.js renders the
@@ -514,9 +547,9 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
     )
   );
   if (!isDark) {
-    rules.push(rule('.euiButtonGroup--compressed .euiButtonGroup__buttons', [
-      ['border-color', fb10],
-    ]));
+    rules.push(
+      rule('.euiButtonGroup--compressed .euiButtonGroup__buttons', [['border-color', fb10]])
+    );
   }
   rules.push(rule('.euiFormLabel.euiFormLabel-isFocused', [['color', A]]));
 
@@ -525,7 +558,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiCheckbox .euiCheckbox__input:checked:not([disabled]) + .euiCheckbox__square, .euiCheckbox .euiCheckbox__input:indeterminate:not([disabled]) + .euiCheckbox__square',
-      [['border-color', A], ['background-color', A]]
+      [
+        ['border-color', A],
+        ['background-color', A],
+      ]
     )
   );
   rules.push(
@@ -553,16 +589,19 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
       [['background-color', A]]
     )
   );
-  rules.push(
-    rule('.euiSwitch .euiSwitch__button:focus .euiSwitch__track', [['border-color', A]])
-  );
+  rules.push(rule('.euiSwitch .euiSwitch__button:focus .euiSwitch__track', [['border-color', A]]));
   rules.push(
     rule(
       '.euiSwitch.euiSwitch--compressed .euiSwitch__button[aria-checked=true] .euiSwitch__thumb, .euiSwitch.euiSwitch--mini .euiSwitch__button[aria-checked=true] .euiSwitch__thumb',
       [['border-color', A]]
     )
   );
-  rules.push(rule('.euiSwitch--primary.euiSwitch--base', [['border-color', A], ['color', A]]));
+  rules.push(
+    rule('.euiSwitch--primary.euiSwitch--base', [
+      ['border-color', A],
+      ['color', A],
+    ])
+  );
   rules.push(
     rule(
       '.euiSwitch--primary.euiSwitch--base:not([class*=isDisabled]):hover, .euiSwitch--primary.euiSwitch--base:not([class*=isDisabled]):focus, .euiSwitch--primary.euiSwitch--base:not([class*=isDisabled]):focus-within',
@@ -618,7 +657,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiSelectableListItem-isFocused:not([aria-disabled=true]), .euiSelectableListItem:hover:not([aria-disabled=true])',
-      [['color', A], ['background-color', tint]]
+      [
+        ['color', A],
+        ['background-color', tint],
+      ]
     )
   );
   rules.push(
@@ -655,9 +697,7 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
     ])
   );
   rules.push(
-    rule('.euiProgress--primary.euiProgress--native::-moz-progress-bar', [
-      ['background-color', A],
-    ])
+    rule('.euiProgress--primary.euiProgress--native::-moz-progress-bar', [['background-color', A]])
   );
   rules.push(
     rule('.euiProgress--primary.euiProgress--indeterminate:before', [['background-color', A]])
@@ -668,7 +708,12 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(rule('.euiLoadingSpinner', [['border-top-color', A]]));
 
   // Callout / toast / card / steps / expression / stat / misc.
-  rules.push(rule('.euiCallOut--primary', [['border-color', A], ['background-color', tint]]));
+  rules.push(
+    rule('.euiCallOut--primary', [
+      ['border-color', A],
+      ['background-color', tint],
+    ])
+  );
   rules.push(
     rule(
       '.euiCallOut--primary .euiCallOutHeader__icon, .euiCallOut--primary .euiCallOut__closeIcon',
@@ -693,7 +738,10 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.euiStepNumber:not(.euiStepNumber--warning):not(.euiStepNumber--danger):not(.euiStepNumber--disabled):not(.euiStepNumber--incomplete):not(.euiStepNumber--loading):not(.euiStepNumber-isHollow)',
-      [['background-color', A], ['color', fillText]]
+      [
+        ['background-color', A],
+        ['color', fillText],
+      ]
     )
   );
   rules.push(rule('.euiStepNumber.euiStepNumber-isHollow', [['border-color', A]]));
@@ -723,14 +771,16 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(rule('.euiCodeEditorKeyboardHint:focus', [['border-color', A]]));
   rules.push(rule('.euiResizableButton:focus:not(:disabled)', [['background-color', a010]]));
   rules.push(
-    rule('.euiResizableButton:focus:not(:disabled):before, .euiResizableButton:focus:not(:disabled):after', [
-      ['background-color', A],
-    ])
+    rule(
+      '.euiResizableButton:focus:not(:disabled):before, .euiResizableButton:focus:not(:disabled):after',
+      [['background-color', A]]
+    )
   );
   rules.push(
-    rule('.euiAccordion__button:focus .euiAccordion__iconWrapper, .euiAccordion__iconButton:focus', [
-      ['color', A],
-    ])
+    rule(
+      '.euiAccordion__button:focus .euiAccordion__iconWrapper, .euiAccordion__iconButton:focus',
+      [['color', A]]
+    )
   );
 
   // Range sliders (vendor pseudos in separate rules — see the note above).
@@ -766,13 +816,19 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.react-datepicker__navigation--previous:focus, .react-datepicker__navigation--next:focus',
-      [['background-color', tint], ['box-shadow', `0 0 0 2px ${tint}`]]
+      [
+        ['background-color', tint],
+        ['box-shadow', `0 0 0 2px ${tint}`],
+      ]
     )
   );
   rules.push(
     rule(
       '.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected, .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected:hover',
-      [['background-color', A], ['color', fillText]]
+      [
+        ['background-color', A],
+        ['color', fillText],
+      ]
     )
   );
   rules.push(rule('.react-datepicker__day--today', [['color', A]]));
@@ -798,10 +854,9 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
     ])
   );
   rules.push(
-    rule(
-      '.react-datepicker__day--in-selecting-range:not(.react-datepicker__day--in-range)',
-      [['background-color', a050]]
-    )
+    rule('.react-datepicker__day--in-selecting-range:not(.react-datepicker__day--in-range)', [
+      ['background-color', a050],
+    ])
   );
   rules.push(
     rule(
@@ -818,13 +873,19 @@ export function buildAccentCss(hex: string, isDark: boolean): string {
   rules.push(
     rule(
       '.react-datepicker__year-option--selected_year, .react-datepicker__month-option--selected_month',
-      [['background', A], ['color', fillText]]
+      [
+        ['background', A],
+        ['color', fillText],
+      ]
     )
   );
   rules.push(
     rule(
       '.react-datepicker__month--accessible:focus .react-datepicker__day--in-range:not(.react-datepicker__day--selected)',
-      [['border-top-color', tint], ['border-bottom-color', tint]]
+      [
+        ['border-top-color', tint],
+        ['border-bottom-color', tint],
+      ]
     )
   );
 

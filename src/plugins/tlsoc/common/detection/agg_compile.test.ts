@@ -524,9 +524,7 @@ describe('window invariant — buildWindow consumed VERBATIM', () => {
 
   it('rejects non-member window/runEvery units BY NAME (W3 review: the NaN-comparison bypass)', () => {
     expect(() =>
-      compileAggregationRule(
-        baseInput({ window: { value: 5, unit: 'FORTNIGHTS' as never } })
-      )
+      compileAggregationRule(baseInput({ window: { value: 5, unit: 'FORTNIGHTS' as never } }))
     ).toThrow(/unknown time window unit "FORTNIGHTS"/);
     // A bad runEvery unit NaNs windowMinutes, and NaN > T is false — without the membership
     // check the R ≤ T guard would silently pass a unit the engine cannot schedule.
@@ -1002,7 +1000,9 @@ describe("stateful + advanced — the registry's D4 routing (and the D4 acceptan
  * ————————————————————————————————————————————————————————————————————————————————————————————
  */
 describe('v1.2.3 D9 — thresholdRuleToAggregationInput exceptions', () => {
-  const advancedRule = (overrides: Partial<ThresholdRuleDefinition> = {}): ThresholdRuleDefinition => ({
+  const advancedRule = (
+    overrides: Partial<ThresholdRuleDefinition> = {}
+  ): ThresholdRuleDefinition => ({
     name: 'adv',
     severity: 'high',
     index: 'fosstlsoc-logs-*',

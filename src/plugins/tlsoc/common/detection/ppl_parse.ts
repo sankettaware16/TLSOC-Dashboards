@@ -639,7 +639,11 @@ function runParse(input: string): PplParseSuccess {
       throw problemAt('empty-command', 'empty command between pipes', cmd);
     }
     if (cmd.type === 'lbracket') {
-      throw problemAt('subsearch', 'subsearches ("[ … ]") are not supported in detection rules', cmd);
+      throw problemAt(
+        'subsearch',
+        'subsearches ("[ … ]") are not supported in detection rules',
+        cmd
+      );
     }
     if (cmd.type !== 'word') {
       throw problemAt('command', `expected a command ("where" or "stats") after "|"`, cmd);
@@ -685,7 +689,11 @@ function runParse(input: string): PplParseSuccess {
   }
 
   const where: WhereExpr | null =
-    wheres.length === 0 ? null : wheres.length === 1 ? wheres[0] : { kind: 'and', operands: wheres };
+    wheres.length === 0
+      ? null
+      : wheres.length === 1
+      ? wheres[0]
+      : { kind: 'and', operands: wheres };
 
   return {
     ok: true,
@@ -770,7 +778,11 @@ function parsePrimary(lx: Lexer): WhereExpr {
     }
     const pat = lx.next();
     if (pat.type !== 'string') {
-      throw problemAt('syntax', `like() requires a quoted pattern, e.g. like(field, '%value%')`, pat);
+      throw problemAt(
+        'syntax',
+        `like() requires a quoted pattern, e.g. like(field, '%value%')`,
+        pat
+      );
     }
     const close = lx.next();
     if (close.type !== 'rparen') {
@@ -857,7 +869,11 @@ function parsePrimary(lx: Lexer): WhereExpr {
     );
   }
   if (nxt.type === 'word' && nxt.lower === 'between') {
-    throw problemAt('between', '"between" is not supported — write two comparisons joined by "and"', nxt);
+    throw problemAt(
+      'between',
+      '"between" is not supported — write two comparisons joined by "and"',
+      nxt
+    );
   }
   if (nxt.type === 'word' && nxt.lower === 'not') {
     throw problemAt(
@@ -910,7 +926,10 @@ function toFieldRef(tok: Token): FieldRef {
   if (name.endsWith('.keyword')) {
     throw problemAt(
       'keyword-subfield',
-      `write "${name.slice(0, -'.keyword'.length)}" — TLSOC resolves keyword subfields automatically`,
+      `write "${name.slice(
+        0,
+        -'.keyword'.length
+      )}" — TLSOC resolves keyword subfields automatically`,
       tok
     );
   }
@@ -926,7 +945,11 @@ const AGG_REJECT_REASON = (name: string): string =>
 function parseStats(lx: Lexer): { metrics: MetricAgg[]; by: FieldRef[] } {
   const first = lx.peek();
   if (first.type === 'word' && first.lower === 'bucket_nullable') {
-    throw problemAt('bucket_nullable', '"bucket_nullable" is not supported in detection rules', first);
+    throw problemAt(
+      'bucket_nullable',
+      '"bucket_nullable" is not supported in detection rules',
+      first
+    );
   }
 
   const metrics: MetricAgg[] = [];
@@ -1144,7 +1167,9 @@ function parseHavingPrimary(
   if (t.type !== 'word') {
     throw problemAt(
       'syntax',
-      `expected a metric alias or "(" in the threshold condition (found "${t.text || 'end of query'}")`,
+      `expected a metric alias or "(" in the threshold condition (found "${
+        t.text || 'end of query'
+      }")`,
       t
     );
   }
@@ -1178,7 +1203,11 @@ function parseHavingPrimary(
   const op = (opTok.text === '==' ? '=' : opTok.text) as '>' | '>=' | '<' | '<=' | '=' | '!=';
   const valTok = lx.next();
   if (valTok.type !== 'number') {
-    throw problemAt('syntax', `the threshold condition must compare "${t.text}" to a number`, valTok);
+    throw problemAt(
+      'syntax',
+      `the threshold condition must compare "${t.text}" to a number`,
+      valTok
+    );
   }
   return { kind: 'cmp', metricAlias: t.text, op, value: valTok.num as number };
 }

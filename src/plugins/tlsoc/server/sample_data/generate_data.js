@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * TLSOC Security Logs sample dataset — deterministic generator (dev tool, not imported at runtime).
  *
@@ -69,7 +74,11 @@ const stampTimes = (tsMs) => {
   const fallback = rand() < 0.015;
   // 'ingest_fallback' docs still need event.ingested strictly > @timestamp (never equal).
   const lag = fallback ? randInt(1, 50) : ingestLagMs();
-  return { ts: iso(tsMs), ingested: iso(tsMs + lag), timestampSource: fallback ? 'ingest_fallback' : 'log' };
+  return {
+    ts: iso(tsMs),
+    ingested: iso(tsMs + lag),
+    timestampSource: fallback ? 'ingest_fallback' : 'log',
+  };
 };
 
 const makeDoc = (tsMs, { message, event, observer, ...rest }) => {
@@ -103,7 +112,9 @@ const distributeInt = (total, weights) => {
   const counts = raw.map(Math.floor);
   const assigned = counts.reduce((a, b) => a + b, 0);
   const remainder = total - assigned;
-  const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  const order = raw
+    .map((r, i) => [r - Math.floor(r), i])
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
   for (let i = 0; i < remainder; i++) counts[order[i % order.length][1]]++;
   return counts;
 };
@@ -117,29 +128,189 @@ const eventTimeInDay = (dayStart, businessWeight) => {
 
 // --- geo/AS lookup: a FIXED pool of external IPs, each mapped to one consistent tuple ---
 const INDIA_GEOS = [
-  { ip: '49.36.16.42', city: 'Mumbai', lat: 19.076, lon: 72.8777, asn: 24560, asOrg: 'Bharti Airtel Limited' },
-  { ip: '49.36.201.118', city: 'Pune', lat: 18.5204, lon: 73.8567, asn: 24560, asOrg: 'Bharti Airtel Limited' },
-  { ip: '103.21.58.44', city: 'Bengaluru', lat: 12.9716, lon: 77.5946, asn: 55836, asOrg: 'Reliance Jio Infocomm Limited' },
-  { ip: '103.21.212.9', city: 'Delhi', lat: 28.6139, lon: 77.209, asn: 55836, asOrg: 'Reliance Jio Infocomm Limited' },
-  { ip: '117.198.45.3', city: 'Hyderabad', lat: 17.385, lon: 78.4867, asn: 45609, asOrg: 'Bharat Sanchar Nigam Limited' },
-  { ip: '117.198.121.187', city: 'Chennai', lat: 13.0827, lon: 80.2707, asn: 45609, asOrg: 'Bharat Sanchar Nigam Limited' },
-  { ip: '106.51.22.90', city: 'Kolkata', lat: 22.5726, lon: 88.3639, asn: 24560, asOrg: 'Bharti Airtel Limited' },
-  { ip: '157.32.66.14', city: 'Ahmedabad', lat: 23.0225, lon: 72.5714, asn: 17488, asOrg: 'Hathway Cable and Datacom Limited' },
-  { ip: '122.161.9.201', city: 'Jaipur', lat: 26.9124, lon: 75.7873, asn: 9829, asOrg: 'National Internet Backbone' },
-  { ip: '223.176.15.90', city: 'Nagpur', lat: 21.1458, lon: 79.0882, asn: 45609, asOrg: 'Bharat Sanchar Nigam Limited' },
+  {
+    ip: '49.36.16.42',
+    city: 'Mumbai',
+    lat: 19.076,
+    lon: 72.8777,
+    asn: 24560,
+    asOrg: 'Bharti Airtel Limited',
+  },
+  {
+    ip: '49.36.201.118',
+    city: 'Pune',
+    lat: 18.5204,
+    lon: 73.8567,
+    asn: 24560,
+    asOrg: 'Bharti Airtel Limited',
+  },
+  {
+    ip: '103.21.58.44',
+    city: 'Bengaluru',
+    lat: 12.9716,
+    lon: 77.5946,
+    asn: 55836,
+    asOrg: 'Reliance Jio Infocomm Limited',
+  },
+  {
+    ip: '103.21.212.9',
+    city: 'Delhi',
+    lat: 28.6139,
+    lon: 77.209,
+    asn: 55836,
+    asOrg: 'Reliance Jio Infocomm Limited',
+  },
+  {
+    ip: '117.198.45.3',
+    city: 'Hyderabad',
+    lat: 17.385,
+    lon: 78.4867,
+    asn: 45609,
+    asOrg: 'Bharat Sanchar Nigam Limited',
+  },
+  {
+    ip: '117.198.121.187',
+    city: 'Chennai',
+    lat: 13.0827,
+    lon: 80.2707,
+    asn: 45609,
+    asOrg: 'Bharat Sanchar Nigam Limited',
+  },
+  {
+    ip: '106.51.22.90',
+    city: 'Kolkata',
+    lat: 22.5726,
+    lon: 88.3639,
+    asn: 24560,
+    asOrg: 'Bharti Airtel Limited',
+  },
+  {
+    ip: '157.32.66.14',
+    city: 'Ahmedabad',
+    lat: 23.0225,
+    lon: 72.5714,
+    asn: 17488,
+    asOrg: 'Hathway Cable and Datacom Limited',
+  },
+  {
+    ip: '122.161.9.201',
+    city: 'Jaipur',
+    lat: 26.9124,
+    lon: 75.7873,
+    asn: 9829,
+    asOrg: 'National Internet Backbone',
+  },
+  {
+    ip: '223.176.15.90',
+    city: 'Nagpur',
+    lat: 21.1458,
+    lon: 79.0882,
+    asn: 45609,
+    asOrg: 'Bharat Sanchar Nigam Limited',
+  },
 ].map((g) => ({ ...g, iso: 'IN', country: 'India' }));
 
 const GLOBAL_GEOS = [
-  { ip: '3.109.45.201', iso: 'US', country: 'United States', city: 'Ashburn', lat: 39.0438, lon: -77.4874, asn: 16509, asOrg: 'Amazon.com, Inc.' },
-  { ip: '34.201.67.88', iso: 'US', country: 'United States', city: 'Seattle', lat: 47.6062, lon: -122.3321, asn: 16509, asOrg: 'Amazon.com, Inc.' },
-  { ip: '85.214.132.117', iso: 'DE', country: 'Germany', city: 'Frankfurt', lat: 50.1109, lon: 8.6821, asn: 24940, asOrg: 'Hetzner Online GmbH' },
-  { ip: '176.9.44.201', iso: 'DE', country: 'Germany', city: 'Nuremberg', lat: 49.4521, lon: 11.0767, asn: 24940, asOrg: 'Hetzner Online GmbH' },
-  { ip: '188.68.52.19', iso: 'NL', country: 'Netherlands', city: 'Amsterdam', lat: 52.3676, lon: 4.9041, asn: 60781, asOrg: 'LeaseWeb Netherlands B.V.' },
-  { ip: '5.188.62.14', iso: 'RU', country: 'Russia', city: 'Moscow', lat: 55.7558, lon: 37.6173, asn: 49505, asOrg: 'Selectel Ltd.' },
-  { ip: '223.71.167.42', iso: 'CN', country: 'China', city: 'Shanghai', lat: 31.2304, lon: 121.4737, asn: 4134, asOrg: 'Chinanet' },
-  { ip: '177.32.65.9', iso: 'BR', country: 'Brazil', city: 'São Paulo', lat: -23.5505, lon: -46.6333, asn: 262589, asOrg: 'Locaweb Serviços de Internet S.A.' },
-  { ip: '128.199.28.113', iso: 'SG', country: 'Singapore', city: 'Singapore', lat: 1.3521, lon: 103.8198, asn: 14061, asOrg: 'DigitalOcean, LLC' },
-  { ip: '185.86.77.5', iso: 'GB', country: 'United Kingdom', city: 'London', lat: 51.5074, lon: -0.1278, asn: 20473, asOrg: 'The Constant Company, LLC' },
+  {
+    ip: '3.109.45.201',
+    iso: 'US',
+    country: 'United States',
+    city: 'Ashburn',
+    lat: 39.0438,
+    lon: -77.4874,
+    asn: 16509,
+    asOrg: 'Amazon.com, Inc.',
+  },
+  {
+    ip: '34.201.67.88',
+    iso: 'US',
+    country: 'United States',
+    city: 'Seattle',
+    lat: 47.6062,
+    lon: -122.3321,
+    asn: 16509,
+    asOrg: 'Amazon.com, Inc.',
+  },
+  {
+    ip: '85.214.132.117',
+    iso: 'DE',
+    country: 'Germany',
+    city: 'Frankfurt',
+    lat: 50.1109,
+    lon: 8.6821,
+    asn: 24940,
+    asOrg: 'Hetzner Online GmbH',
+  },
+  {
+    ip: '176.9.44.201',
+    iso: 'DE',
+    country: 'Germany',
+    city: 'Nuremberg',
+    lat: 49.4521,
+    lon: 11.0767,
+    asn: 24940,
+    asOrg: 'Hetzner Online GmbH',
+  },
+  {
+    ip: '188.68.52.19',
+    iso: 'NL',
+    country: 'Netherlands',
+    city: 'Amsterdam',
+    lat: 52.3676,
+    lon: 4.9041,
+    asn: 60781,
+    asOrg: 'LeaseWeb Netherlands B.V.',
+  },
+  {
+    ip: '5.188.62.14',
+    iso: 'RU',
+    country: 'Russia',
+    city: 'Moscow',
+    lat: 55.7558,
+    lon: 37.6173,
+    asn: 49505,
+    asOrg: 'Selectel Ltd.',
+  },
+  {
+    ip: '223.71.167.42',
+    iso: 'CN',
+    country: 'China',
+    city: 'Shanghai',
+    lat: 31.2304,
+    lon: 121.4737,
+    asn: 4134,
+    asOrg: 'Chinanet',
+  },
+  {
+    ip: '177.32.65.9',
+    iso: 'BR',
+    country: 'Brazil',
+    city: 'São Paulo',
+    lat: -23.5505,
+    lon: -46.6333,
+    asn: 262589,
+    asOrg: 'Locaweb Serviços de Internet S.A.',
+  },
+  {
+    ip: '128.199.28.113',
+    iso: 'SG',
+    country: 'Singapore',
+    city: 'Singapore',
+    lat: 1.3521,
+    lon: 103.8198,
+    asn: 14061,
+    asOrg: 'DigitalOcean, LLC',
+  },
+  {
+    ip: '185.86.77.5',
+    iso: 'GB',
+    country: 'United Kingdom',
+    city: 'London',
+    lat: 51.5074,
+    lon: -0.1278,
+    asn: 20473,
+    asOrg: 'The Constant Company, LLC',
+  },
 ];
 
 const pickGeo = () => (rand() < 0.65 ? pick(INDIA_GEOS) : pick(GLOBAL_GEOS));
@@ -153,12 +324,38 @@ const asOf = (g) => ({ number: g.asn, organization: { name: g.asOrg } });
 
 // dedicated "attacker" IPs — documentation/TEST-NET ranges, fixed geo tuples
 const BRUTE_IP = '203.0.113.66'; // TEST-NET-3
-const BRUTE_GEO = { iso: 'RU', country: 'Russia', city: 'Moscow', lat: 55.7558, lon: 37.6173, asn: 48666, asOrg: 'DDoS-Guard Corp.' };
-const bruteSource = () => ({ ip: BRUTE_IP, port: randInt(1024, 65535), geo: geoOf(BRUTE_GEO), as: asOf(BRUTE_GEO) });
+const BRUTE_GEO = {
+  iso: 'RU',
+  country: 'Russia',
+  city: 'Moscow',
+  lat: 55.7558,
+  lon: 37.6173,
+  asn: 48666,
+  asOrg: 'DDoS-Guard Corp.',
+};
+const bruteSource = () => ({
+  ip: BRUTE_IP,
+  port: randInt(1024, 65535),
+  geo: geoOf(BRUTE_GEO),
+  as: asOf(BRUTE_GEO),
+});
 
 const WAF_SPIKE_IP = '198.51.100.77'; // TEST-NET-2
-const WAF_SPIKE_GEO = { iso: 'NL', country: 'Netherlands', city: 'Amsterdam', lat: 52.3676, lon: 4.9041, asn: 60781, asOrg: 'LeaseWeb Netherlands B.V.' };
-const wafSpikeSource = () => ({ ip: WAF_SPIKE_IP, port: randInt(1024, 65535), geo: geoOf(WAF_SPIKE_GEO), as: asOf(WAF_SPIKE_GEO) });
+const WAF_SPIKE_GEO = {
+  iso: 'NL',
+  country: 'Netherlands',
+  city: 'Amsterdam',
+  lat: 52.3676,
+  lon: 4.9041,
+  asn: 60781,
+  asOrg: 'LeaseWeb Netherlands B.V.',
+};
+const wafSpikeSource = () => ({
+  ip: WAF_SPIKE_IP,
+  port: randInt(1024, 65535),
+  geo: geoOf(WAF_SPIKE_GEO),
+  as: asOf(WAF_SPIKE_GEO),
+});
 
 // --- internal address space (no geo) ---
 const INTERNAL_IPS = [];
@@ -183,17 +380,57 @@ const DOMAIN = 'iitb.ac.in';
 
 // 25 app names; position 7 (1-based) = 'results' -> web-app-07, position 24 = 'grievance' -> web-app-24
 const APP_NAMES = [
-  'moodle', 'erp_portal', 'library', 'placements', 'webmail_ui', 'hostel_portal', 'results', 'exam',
-  'admission', 'alumni', 'research', 'finance', 'hr', 'tenders', 'convocation', 'scholarships',
-  'gymkhana', 'sports', 'ncc_nss', 'medical', 'transport', 'hostel_mess', 'guest_house', 'grievance',
+  'moodle',
+  'erp_portal',
+  'library',
+  'placements',
+  'webmail_ui',
+  'hostel_portal',
+  'results',
+  'exam',
+  'admission',
+  'alumni',
+  'research',
+  'finance',
+  'hr',
+  'tenders',
+  'convocation',
+  'scholarships',
+  'gymkhana',
+  'sports',
+  'ncc_nss',
+  'medical',
+  'transport',
+  'hostel_mess',
+  'guest_house',
+  'grievance',
   'phd_admissions',
 ];
 const APP_DEPT = {
-  moodle: 'cse', erp_portal: 'admin', library: 'library', placements: 'cse', webmail_ui: 'admin',
-  hostel_portal: 'hostel', results: 'cse', exam: 'cse', admission: 'admin', alumni: 'admin',
-  research: 'cse', finance: 'admin', hr: 'admin', tenders: 'admin', convocation: 'admin',
-  scholarships: 'admin', gymkhana: 'hostel', sports: 'hostel', ncc_nss: 'hostel', medical: 'hostel',
-  transport: 'admin', hostel_mess: 'hostel', guest_house: 'hostel', grievance: 'admin',
+  moodle: 'cse',
+  erp_portal: 'admin',
+  library: 'library',
+  placements: 'cse',
+  webmail_ui: 'admin',
+  hostel_portal: 'hostel',
+  results: 'cse',
+  exam: 'cse',
+  admission: 'admin',
+  alumni: 'admin',
+  research: 'cse',
+  finance: 'admin',
+  hr: 'admin',
+  tenders: 'admin',
+  convocation: 'admin',
+  scholarships: 'admin',
+  gymkhana: 'hostel',
+  sports: 'hostel',
+  ncc_nss: 'hostel',
+  medical: 'hostel',
+  transport: 'admin',
+  hostel_mess: 'hostel',
+  guest_house: 'hostel',
+  grievance: 'admin',
   phd_admissions: 'cse',
 };
 const appHost = (app) => `web-app-${String(APP_NAMES.indexOf(app) + 1).padStart(2, '0')}`;
@@ -204,25 +441,99 @@ const REGULAR_APPS = APP_NAMES.filter((a) => a !== GRIEVANCE_APP);
 const HOSTS_META = {};
 for (let i = 1; i <= 10; i++) {
   HOSTS_META[`proxy-${String(i).padStart(2, '0')}`] = {
-    dept: 'datacenter', program: 'squid', type: 'proxy', vendor: 'Squid Cache Project', product: 'Squid',
+    dept: 'datacenter',
+    program: 'squid',
+    type: 'proxy',
+    vendor: 'Squid Cache Project',
+    product: 'Squid',
   };
 }
 for (const app of APP_NAMES) {
   HOSTS_META[appHost(app)] = {
-    dept: APP_DEPT[app], program: `nginx_app_${app}`, type: 'web', vendor: 'nginx', product: 'NGINX',
+    dept: APP_DEPT[app],
+    program: `nginx_app_${app}`,
+    type: 'web',
+    vendor: 'nginx',
+    product: 'NGINX',
   };
 }
-HOSTS_META['mail-01'] = { dept: 'admin', program: 'postfix', type: 'email', vendor: 'Postfix', product: 'Postfix MTA' };
-HOSTS_META['webmail-01'] = { dept: 'admin', program: 'roundcube', type: 'webmail', vendor: 'Roundcube', product: 'Roundcube Webmail' };
-HOSTS_META['waf-01'] = { dept: 'datacenter', program: 'modsecurity', type: 'waf', vendor: 'OWASP', product: 'ModSecurity' };
-HOSTS_META['ids-01'] = { dept: 'datacenter', program: 'suricata', type: 'ids', vendor: 'OISF', product: 'Suricata' };
-HOSTS_META['fw-01'] = { dept: 'datacenter', program: 'iptables', type: 'firewall', vendor: 'Netfilter', product: 'iptables' };
-HOSTS_META['fw-02'] = { dept: 'datacenter', program: 'pf', type: 'firewall', vendor: 'pfSense', product: 'pfSense' };
-HOSTS_META['auth-dc-01'] = { dept: 'datacenter', program: 'sshd', type: 'idp', vendor: 'OpenSSH', product: 'OpenSSH/PAM' };
-HOSTS_META['auth-dc-02'] = { dept: 'datacenter', program: 'sshd', type: 'idp', vendor: 'OpenSSH', product: 'OpenSSH/PAM' };
-HOSTS_META['erp-01'] = { dept: 'admin', program: 'erp_app', type: 'erp', vendor: 'TLSOC', product: 'Campus ERP' };
-HOSTS_META['edr-mgr-01'] = { dept: 'datacenter', program: 'wazuh', type: 'edr', vendor: 'Wazuh', product: 'Wazuh EDR' };
-HOSTS_META['dns-01'] = { dept: 'datacenter', program: 'unbound', type: 'dns', vendor: 'NLnet Labs', product: 'Unbound' };
+HOSTS_META['mail-01'] = {
+  dept: 'admin',
+  program: 'postfix',
+  type: 'email',
+  vendor: 'Postfix',
+  product: 'Postfix MTA',
+};
+HOSTS_META['webmail-01'] = {
+  dept: 'admin',
+  program: 'roundcube',
+  type: 'webmail',
+  vendor: 'Roundcube',
+  product: 'Roundcube Webmail',
+};
+HOSTS_META['waf-01'] = {
+  dept: 'datacenter',
+  program: 'modsecurity',
+  type: 'waf',
+  vendor: 'OWASP',
+  product: 'ModSecurity',
+};
+HOSTS_META['ids-01'] = {
+  dept: 'datacenter',
+  program: 'suricata',
+  type: 'ids',
+  vendor: 'OISF',
+  product: 'Suricata',
+};
+HOSTS_META['fw-01'] = {
+  dept: 'datacenter',
+  program: 'iptables',
+  type: 'firewall',
+  vendor: 'Netfilter',
+  product: 'iptables',
+};
+HOSTS_META['fw-02'] = {
+  dept: 'datacenter',
+  program: 'pf',
+  type: 'firewall',
+  vendor: 'pfSense',
+  product: 'pfSense',
+};
+HOSTS_META['auth-dc-01'] = {
+  dept: 'datacenter',
+  program: 'sshd',
+  type: 'idp',
+  vendor: 'OpenSSH',
+  product: 'OpenSSH/PAM',
+};
+HOSTS_META['auth-dc-02'] = {
+  dept: 'datacenter',
+  program: 'sshd',
+  type: 'idp',
+  vendor: 'OpenSSH',
+  product: 'OpenSSH/PAM',
+};
+HOSTS_META['erp-01'] = {
+  dept: 'admin',
+  program: 'erp_app',
+  type: 'erp',
+  vendor: 'TLSOC',
+  product: 'Campus ERP',
+};
+HOSTS_META['edr-mgr-01'] = {
+  dept: 'datacenter',
+  program: 'wazuh',
+  type: 'edr',
+  vendor: 'Wazuh',
+  product: 'Wazuh EDR',
+};
+HOSTS_META['dns-01'] = {
+  dept: 'datacenter',
+  program: 'unbound',
+  type: 'dns',
+  vendor: 'NLnet Labs',
+  product: 'Unbound',
+};
 
 const pickOrg = () => (rand() < 0.92 ? 'iitb' : 'iitb-hostel');
 const pickEnv = (forced) => forced || (rand() < 0.1 ? 'staging' : 'production');
@@ -243,14 +554,49 @@ const estateFor = (host, forcedEnv) => {
 
 // --- shared pools ---
 const USERS = [
-  'a.verma', 'p.iyer', 's.kulkarni', 'r.nair', 'm.desai', 'k.rao', 'j.mathew', 'd.singh',
-  'n.joshi', 't.banerjee', 'v.menon', 'r.pillai', 'a.shetty', 's.gupta', 'k.reddy', 'm.bose',
+  'a.verma',
+  'p.iyer',
+  's.kulkarni',
+  'r.nair',
+  'm.desai',
+  'k.rao',
+  'j.mathew',
+  'd.singh',
+  'n.joshi',
+  't.banerjee',
+  'v.menon',
+  'r.pillai',
+  'a.shetty',
+  's.gupta',
+  'k.reddy',
+  'm.bose',
 ];
-const ATTACK_USERS = ['root', 'admin', 'ubuntu', 'test', 'oracle', 'guest', 'administrator', 'postgres'];
+const ATTACK_USERS = [
+  'root',
+  'admin',
+  'ubuntu',
+  'test',
+  'oracle',
+  'guest',
+  'administrator',
+  'postgres',
+];
 const URL_PATHS = [
-  '/', '/login', '/dashboard', '/api/v1/status', '/api/v1/reports', '/assets/app.js',
-  '/assets/app.css', '/profile', '/admin', '/search', '/docs', '/api/v1/users', '/uploads/file.pdf',
-  '/api/v1/notifications', '/settings',
+  '/',
+  '/login',
+  '/dashboard',
+  '/api/v1/status',
+  '/api/v1/reports',
+  '/assets/app.js',
+  '/assets/app.css',
+  '/profile',
+  '/admin',
+  '/search',
+  '/docs',
+  '/api/v1/users',
+  '/uploads/file.pdf',
+  '/api/v1/notifications',
+  '/settings',
 ];
 const USER_AGENTS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
@@ -305,15 +651,26 @@ const nginxAppEvent = (tsMs, app, story) => {
   return makeDoc(tsMs, {
     message: `${src.ip} - ${user || '-'} "${method} ${urlPath} HTTP/1.1" ${status}`,
     event: {
-      module: 'nginx', dataset: 'nginx.access', kind: 'event', category: ['web'],
-      action: 'http_request', outcome: status < 400 ? 'success' : 'failure',
+      module: 'nginx',
+      dataset: 'nginx.access',
+      kind: 'event',
+      category: ['web'],
+      action: 'http_request',
+      outcome: status < 400 ? 'success' : 'failure',
     },
     observer: estateFor(host, forcedEnv),
     source: src,
     destination: { ip: hostIp(host), port: 443 },
     ...(user ? { user: { name: user } } : {}),
-    url: { domain: `${app}.${DOMAIN}`, path: urlPath, original: `https://${app}.${DOMAIN}${urlPath}` },
-    http: { request: { method }, response: { status_code: status, body: { bytes: randInt(200, 60000) } } },
+    url: {
+      domain: `${app}.${DOMAIN}`,
+      path: urlPath,
+      original: `https://${app}.${DOMAIN}${urlPath}`,
+    },
+    http: {
+      request: { method },
+      response: { status_code: status, body: { bytes: randInt(200, 60000) } },
+    },
     user_agent: { original: pick(USER_AGENTS) },
     network: { protocol: 'http', transport: 'tcp' },
     tlsoc: { story: story || 'background' },
@@ -348,7 +705,14 @@ const PROXY_TOTAL = 8800;
 const proxyPerDay = countsPerDay(PROXY_TOTAL);
 const PROXY_DOMAINS = [
   ...APP_NAMES.map((a) => `${a}.${DOMAIN}`),
-  'google.com', 'github.com', 'stackoverflow.com', 'youtube.com', 'nptel.ac.in', 'gmail.com', 'wikipedia.org', 'zoom.us',
+  'google.com',
+  'github.com',
+  'stackoverflow.com',
+  'youtube.com',
+  'nptel.ac.in',
+  'gmail.com',
+  'wikipedia.org',
+  'zoom.us',
 ];
 const proxyStatus = () => {
   const r = rand();
@@ -374,14 +738,21 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `${src.ip} ${method} ${domain} ${status}`,
         event: {
-          module: 'squid', dataset: 'squid.access', kind: 'event', category: ['web'],
-          action: 'http_request', outcome: status < 400 ? 'success' : 'failure',
+          module: 'squid',
+          dataset: 'squid.access',
+          kind: 'event',
+          category: ['web'],
+          action: 'http_request',
+          outcome: status < 400 ? 'success' : 'failure',
         },
         observer: estateFor(host),
         source: src,
         destination: { ip: hostIp(host), port: 3128 },
         url: { domain, path: '/', original: `https://${domain}/` },
-        http: { request: { method }, response: { status_code: status, body: { bytes: randInt(200, 90000) } } },
+        http: {
+          request: { method },
+          response: { status_code: status, body: { bytes: randInt(200, 90000) } },
+        },
         user_agent: { original: pick(USER_AGENTS) },
         network: { protocol: 'http', transport: 'tcp' },
         tlsoc: { story: 'background' },
@@ -425,8 +796,13 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `${action} ${src.ip} -> ${dst.ip}:${dst.port}`,
         event: {
-          module: 'firewall', dataset: 'firewall.log', kind: 'event', category: ['network'],
-          action, type: [action === 'allow' ? 'allowed' : 'denied'], outcome: 'success',
+          module: 'firewall',
+          dataset: 'firewall.log',
+          kind: 'event',
+          category: ['network'],
+          action,
+          type: [action === 'allow' ? 'allowed' : 'denied'],
+          outcome: 'success',
         },
         observer: estateFor(host),
         source: { ...src, bytes: randInt(60, 15000) },
@@ -443,7 +819,13 @@ for (let d = 0; d < DAYS; d++) {
 // ============================================================================
 const POSTFIX_TOTAL = 2400;
 const pfPerDay = countsPerDay(POSTFIX_TOTAL);
-const EXTERNAL_MAIL_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'protonmail.com'];
+const EXTERNAL_MAIL_DOMAINS = [
+  'gmail.com',
+  'yahoo.com',
+  'outlook.com',
+  'hotmail.com',
+  'protonmail.com',
+];
 const mailAction = () => {
   const r = rand();
   if (r < 0.4) return 'queued';
@@ -467,7 +849,14 @@ for (let d = 0; d < DAYS; d++) {
     docs.push(
       makeDoc(ms, {
         message: `${action}: ${fromAddr} -> ${toAddr}`,
-        event: { module: 'postfix', dataset: 'postfix.log', kind: 'event', category: ['email'], action, outcome },
+        event: {
+          module: 'postfix',
+          dataset: 'postfix.log',
+          kind: 'event',
+          category: ['email'],
+          action,
+          outcome,
+        },
         observer: estateFor('mail-01'),
         source: internalSource(),
         destination: { ip: hostIp('mail-01'), port: 25 },
@@ -501,10 +890,18 @@ const FAIL_REASONS = ['Invalid user', 'Authentication failure', 'Too many authen
 
 const sshdEvent = (tsMs, host, src, user, outcome, story, reason) =>
   makeDoc(tsMs, {
-    message: `${outcome === 'success' ? 'Accepted' : 'Failed'} password for ${user} from ${src.ip} port ${randInt(30000, 64000)} ssh2`,
+    message: `${outcome === 'success' ? 'Accepted' : 'Failed'} password for ${user} from ${
+      src.ip
+    } port ${randInt(30000, 64000)} ssh2`,
     event: {
-      module: 'system', dataset: 'system.auth', kind: 'event', category: ['authentication'], action: 'login',
-      outcome, type: [outcome === 'success' ? 'start' : 'denied'], ...(reason ? { reason } : {}),
+      module: 'system',
+      dataset: 'system.auth',
+      kind: 'event',
+      category: ['authentication'],
+      action: 'login',
+      outcome,
+      type: [outcome === 'success' ? 'start' : 'denied'],
+      ...(reason ? { reason } : {}),
     },
     observer: estateFor(host),
     source: src,
@@ -534,12 +931,27 @@ const bruteDayStart = START_MS + (DAYS - 2) * DAY; // marker-2days
 const bruteStart = bruteDayStart + 2 * 3600000 + 10 * 60000; // 02:10
 const bruteEnd = bruteDayStart + 2 * 3600000 + 24 * 60000; // 02:24
 for (let i = 0; i < BRUTE_FAILS; i++) {
-  const ms = bruteStart + Math.floor((i / BRUTE_FAILS) * (bruteEnd - bruteStart)) + randInt(0, 1000);
+  const ms =
+    bruteStart + Math.floor((i / BRUTE_FAILS) * (bruteEnd - bruteStart)) + randInt(0, 1000);
   const user = pick(ATTACK_USERS);
-  docs.push(sshdEvent(ms, 'auth-dc-01', bruteSource(), user, 'failure', 'brute-force', 'Authentication failure'));
+  docs.push(
+    sshdEvent(
+      ms,
+      'auth-dc-01',
+      bruteSource(),
+      user,
+      'failure',
+      'brute-force',
+      'Authentication failure'
+    )
+  );
 }
-docs.push(sshdEvent(bruteEnd + 30000, 'auth-dc-01', bruteSource(), 'svc-ldap', 'success', 'brute-force'));
-docs.push(sshdEvent(bruteEnd + 45000, 'auth-dc-01', bruteSource(), 'svc-ldap', 'success', 'brute-force'));
+docs.push(
+  sshdEvent(bruteEnd + 30000, 'auth-dc-01', bruteSource(), 'svc-ldap', 'success', 'brute-force')
+);
+docs.push(
+  sshdEvent(bruteEnd + 45000, 'auth-dc-01', bruteSource(), 'svc-ldap', 'success', 'brute-force')
+);
 
 // ============================================================================
 // 6. suricata (ids-01) — ~3% of total, incl. story 2's spike
@@ -549,12 +961,24 @@ const SURICATA_TOTAL = 1200;
 const SURICATA_BG = SURICATA_TOTAL - SURICATA_SPIKE;
 const suricataPerDay = countsPerDay(SURICATA_BG);
 const SURICATA_SIGNATURES = [
-  { name: 'ET SCAN Nmap Scripting Engine User-Agent Detected', sid: 2013504, threat: 'Reconnaissance' },
+  {
+    name: 'ET SCAN Nmap Scripting Engine User-Agent Detected',
+    sid: 2013504,
+    threat: 'Reconnaissance',
+  },
   { name: 'ET SCAN Suspicious inbound to mySQL port 3306', sid: 2010935, threat: 'Reconnaissance' },
   { name: 'ET POLICY curl User-Agent Outbound', sid: 2013028, threat: 'Policy Violation' },
-  { name: 'ET WEB_SERVER PHP Possible Command Injection', sid: 2010938, threat: 'Web Application Attack' },
+  {
+    name: 'ET WEB_SERVER PHP Possible Command Injection',
+    sid: 2010938,
+    threat: 'Web Application Attack',
+  },
   { name: 'ET SCAN Potential SSH Scan', sid: 2001219, threat: 'Reconnaissance' },
-  { name: 'ET INFO SSH session in progress on unusual port', sid: 2001978, threat: 'Policy Violation' },
+  {
+    name: 'ET INFO SSH session in progress on unusual port',
+    sid: 2001978,
+    threat: 'Policy Violation',
+  },
   { name: 'ET EXPLOIT Possible ETERNALBLUE Probe', sid: 2024218, threat: 'Exploit' },
 ];
 
@@ -570,12 +994,19 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `[**] ${sig.name} [**]`,
         event: {
-          module: 'suricata', dataset: 'suricata.alert', kind: 'alert',
-          category: ['network', 'intrusion_detection'], action: blocked ? 'blocked' : 'allowed', severity: randInt(2, 4),
+          module: 'suricata',
+          dataset: 'suricata.alert',
+          kind: 'alert',
+          category: ['network', 'intrusion_detection'],
+          action: blocked ? 'blocked' : 'allowed',
+          severity: randInt(2, 4),
         },
         observer: estateFor('ids-01'),
         source: src,
-        destination: { ip: hostIp(pick(['web-app-01', 'auth-dc-01', 'fw-01'])), port: pick([22, 80, 443, 3389]) },
+        destination: {
+          ip: hostIp(pick(['web-app-01', 'auth-dc-01', 'fw-01'])),
+          port: pick([22, 80, 443, 3389]),
+        },
         network: { protocol: proto, transport: proto },
         rule: { id: String(sig.sid), name: sig.name },
         threat: { name: sig.threat },
@@ -594,14 +1025,19 @@ const SURICATA_SPIKE_SIGNATURES = [
   { name: 'ET WEB_SERVER Possible SQL Injection UNION SELECT', sid: 2006446 },
 ];
 for (let i = 0; i < SURICATA_SPIKE; i++) {
-  const ms = spikeStart + Math.floor((i / SURICATA_SPIKE) * (spikeEnd - spikeStart)) + randInt(0, 3000);
+  const ms =
+    spikeStart + Math.floor((i / SURICATA_SPIKE) * (spikeEnd - spikeStart)) + randInt(0, 3000);
   const sig = pick(SURICATA_SPIKE_SIGNATURES);
   docs.push(
     makeDoc(ms, {
       message: `[**] ${sig.name} [**]`,
       event: {
-        module: 'suricata', dataset: 'suricata.alert', kind: 'alert',
-        category: ['network', 'intrusion_detection'], action: 'blocked', severity: randInt(3, 4),
+        module: 'suricata',
+        dataset: 'suricata.alert',
+        kind: 'alert',
+        category: ['network', 'intrusion_detection'],
+        action: 'blocked',
+        severity: randInt(3, 4),
       },
       observer: estateFor('ids-01'),
       source: wafSpikeSource(),
@@ -621,7 +1057,13 @@ const DNS_TOTAL = 1000;
 const dnsPerDay = countsPerDay(DNS_TOTAL);
 const DNS_DOMAINS = [
   ...APP_NAMES.map((a) => `${a}.${DOMAIN}`),
-  'google.com', 'github.com', 'gmail.com', 'outlook.com', 'npm.im', 'ubuntu.com', 'wikipedia.org',
+  'google.com',
+  'github.com',
+  'gmail.com',
+  'outlook.com',
+  'npm.im',
+  'ubuntu.com',
+  'wikipedia.org',
 ];
 const dnsType = () => {
   const r = rand();
@@ -642,8 +1084,12 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `query: ${qname}`,
         event: {
-          module: 'unbound', dataset: 'dns.log', kind: 'event', category: ['network'],
-          action: 'query', outcome: rcode === 'NOERROR' ? 'success' : 'failure',
+          module: 'unbound',
+          dataset: 'dns.log',
+          kind: 'event',
+          category: ['network'],
+          action: 'query',
+          outcome: rcode === 'NOERROR' ? 'success' : 'failure',
         },
         observer: estateFor('dns-01'),
         source: internalSource(),
@@ -672,15 +1118,26 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `${outcome === 'success' ? 'Login' : 'Failed login'} for ${user} from ${src.ip}`,
         event: {
-          module: 'roundcube', dataset: 'roundcube.userlogins', kind: 'event',
-          category: ['authentication'], action: 'user_login', outcome,
+          module: 'roundcube',
+          dataset: 'roundcube.userlogins',
+          kind: 'event',
+          category: ['authentication'],
+          action: 'user_login',
+          outcome,
         },
         observer: estateFor('webmail-01'),
         source: src,
         destination: { ip: hostIp('webmail-01'), port: 443 },
         user: { name: user },
-        url: { domain: `webmail.${DOMAIN}`, path: '/roundcube/?_task=login', original: `https://webmail.${DOMAIN}/roundcube/?_task=login` },
-        http: { request: { method: 'POST' }, response: { status_code: outcome === 'success' ? 200 : 401 } },
+        url: {
+          domain: `webmail.${DOMAIN}`,
+          path: '/roundcube/?_task=login',
+          original: `https://webmail.${DOMAIN}/roundcube/?_task=login`,
+        },
+        http: {
+          request: { method: 'POST' },
+          response: { status_code: outcome === 'success' ? 200 : 401 },
+        },
         user_agent: { original: pick(USER_AGENTS) },
         tlsoc: { story: 'background' },
       })
@@ -694,10 +1151,17 @@ for (let d = 0; d < DAYS; d++) {
 const ERP_TOTAL = 600;
 const erpPerDay = countsPerDay(ERP_TOTAL);
 const ERP_ACTIONS = ['invoice.create', 'po.approve', 'payroll.run', 'login'];
-const ERP_MODULE_OF = { 'invoice.create': 'Finance', 'po.approve': 'Procurement', 'payroll.run': 'Payroll', login: 'Access' };
+const ERP_MODULE_OF = {
+  'invoice.create': 'Finance',
+  'po.approve': 'Procurement',
+  'payroll.run': 'Payroll',
+  login: 'Access',
+};
 const ERP_PATH_OF = {
-  'invoice.create': '/erp/finance/invoice/create', 'po.approve': '/erp/procurement/po/approve',
-  'payroll.run': '/erp/payroll/run', login: '/erp/login',
+  'invoice.create': '/erp/finance/invoice/create',
+  'po.approve': '/erp/procurement/po/approve',
+  'payroll.run': '/erp/payroll/run',
+  login: '/erp/login',
 };
 
 for (let d = 0; d < DAYS; d++) {
@@ -712,12 +1176,23 @@ for (let d = 0; d < DAYS; d++) {
     docs.push(
       makeDoc(ms, {
         message: `${action} by ${user}: ${outcome}`,
-        event: { module: 'erp_app', dataset: 'erp.transactions', kind: 'event', category: ['web'], action, outcome },
+        event: {
+          module: 'erp_app',
+          dataset: 'erp.transactions',
+          kind: 'event',
+          category: ['web'],
+          action,
+          outcome,
+        },
         observer: estateFor('erp-01'),
         source: internalSource(),
         destination: { ip: hostIp('erp-01'), port: 443 },
         user: { name: user },
-        url: { domain: `erp.${DOMAIN}`, path: erpPath, original: `https://erp.${DOMAIN}${erpPath}` },
+        url: {
+          domain: `erp.${DOMAIN}`,
+          path: erpPath,
+          original: `https://erp.${DOMAIN}${erpPath}`,
+        },
         http: { request: { method: 'POST' }, response: { status_code: status } },
         erp:
           action === 'login'
@@ -759,12 +1234,21 @@ for (let d = 0; d < DAYS; d++) {
       makeDoc(ms, {
         message: `ModSecurity: ${rule.name}`,
         event: {
-          module: 'modsecurity', dataset: 'modsecurity.audit', kind: 'alert',
-          category: ['web', 'intrusion_detection'], action: 'blocked', outcome: 'failure', severity: randInt(3, 5),
+          module: 'modsecurity',
+          dataset: 'modsecurity.audit',
+          kind: 'alert',
+          category: ['web', 'intrusion_detection'],
+          action: 'blocked',
+          outcome: 'failure',
+          severity: randInt(3, 5),
         },
         observer: estateFor('waf-01'),
         source: externalSource(),
-        url: { domain: `${app}.${DOMAIN}`, path: urlPath, original: `https://${app}.${DOMAIN}${urlPath}` },
+        url: {
+          domain: `${app}.${DOMAIN}`,
+          path: urlPath,
+          original: `https://${app}.${DOMAIN}${urlPath}`,
+        },
         http: { response: { status_code: 403 } },
         rule: { id: rule.id, name: rule.name, ruleset: 'OWASP CRS' },
         threat: { name: 'Web Application Attack' },
@@ -777,20 +1261,34 @@ for (let d = 0; d < DAYS; d++) {
 // --- story 2 (part): ModSecurity SQLi burst against nginx_app_results, same window as suricata ---
 const MODSEC_SPIKE_PATHS = ['/results/api/v1/marks', '/results/view', '/results/search'];
 for (let i = 0; i < MODSEC_SPIKE; i++) {
-  const ms = spikeStart + Math.floor((i / MODSEC_SPIKE) * (spikeEnd - spikeStart)) + randInt(0, 2000);
+  const ms =
+    spikeStart + Math.floor((i / MODSEC_SPIKE) * (spikeEnd - spikeStart)) + randInt(0, 2000);
   const urlPath = pick(MODSEC_SPIKE_PATHS);
   docs.push(
     makeDoc(ms, {
       message: 'ModSecurity: SQL Injection Attack Detected via libinjection',
       event: {
-        module: 'modsecurity', dataset: 'modsecurity.audit', kind: 'alert',
-        category: ['web', 'intrusion_detection'], action: 'blocked', outcome: 'failure', severity: randInt(4, 5),
+        module: 'modsecurity',
+        dataset: 'modsecurity.audit',
+        kind: 'alert',
+        category: ['web', 'intrusion_detection'],
+        action: 'blocked',
+        outcome: 'failure',
+        severity: randInt(4, 5),
       },
       observer: estateFor('waf-01'),
       source: wafSpikeSource(),
-      url: { domain: `${RESULTS_APP}.${DOMAIN}`, path: urlPath, original: `https://${RESULTS_APP}.${DOMAIN}${urlPath}` },
+      url: {
+        domain: `${RESULTS_APP}.${DOMAIN}`,
+        path: urlPath,
+        original: `https://${RESULTS_APP}.${DOMAIN}${urlPath}`,
+      },
       http: { response: { status_code: 403 } },
-      rule: { id: '942100', name: 'SQL Injection Attack Detected via libinjection', ruleset: 'OWASP CRS' },
+      rule: {
+        id: '942100',
+        name: 'SQL Injection Attack Detected via libinjection',
+        ruleset: 'OWASP CRS',
+      },
       threat: { name: 'Web Application Attack' },
       tlsoc: { story: 'waf-ids-spike' },
     })
@@ -800,18 +1298,33 @@ for (let i = 0; i < MODSEC_SPIKE; i++) {
 // --- story 2 (part): nginx_app_results 5xx bump during the same spike window ---
 const NGINX_SPIKE_BUMP = 50;
 for (let i = 0; i < NGINX_SPIKE_BUMP; i++) {
-  const ms = spikeStart + Math.floor((i / NGINX_SPIKE_BUMP) * (spikeEnd - spikeStart)) + randInt(0, 5000);
+  const ms =
+    spikeStart + Math.floor((i / NGINX_SPIKE_BUMP) * (spikeEnd - spikeStart)) + randInt(0, 5000);
   const status = pick([500, 502, 503, 500, 500]);
   const urlPath = pick(['/results/view', '/results/api/v1/marks', '/results/download']);
   docs.push(
     makeDoc(ms, {
       message: `${WAF_SPIKE_IP} - - "GET ${urlPath} HTTP/1.1" ${status}`,
-      event: { module: 'nginx', dataset: 'nginx.access', kind: 'event', category: ['web'], action: 'http_request', outcome: 'failure' },
+      event: {
+        module: 'nginx',
+        dataset: 'nginx.access',
+        kind: 'event',
+        category: ['web'],
+        action: 'http_request',
+        outcome: 'failure',
+      },
       observer: estateFor(appHost(RESULTS_APP)),
       source: wafSpikeSource(),
       destination: { ip: hostIp(appHost(RESULTS_APP)), port: 443 },
-      url: { domain: `${RESULTS_APP}.${DOMAIN}`, path: urlPath, original: `https://${RESULTS_APP}.${DOMAIN}${urlPath}` },
-      http: { request: { method: 'GET' }, response: { status_code: status, body: { bytes: randInt(100, 2000) } } },
+      url: {
+        domain: `${RESULTS_APP}.${DOMAIN}`,
+        path: urlPath,
+        original: `https://${RESULTS_APP}.${DOMAIN}${urlPath}`,
+      },
+      http: {
+        request: { method: 'GET' },
+        response: { status_code: status, body: { bytes: randInt(100, 2000) } },
+      },
       user_agent: { original: pick(USER_AGENTS) },
       network: { protocol: 'http', transport: 'tcp' },
       tlsoc: { story: 'waf-ids-spike' },
@@ -832,7 +1345,15 @@ const WAZUH_RULES = [
   { id: '100020', name: 'Outbound connection to known-bad reputation IP', severity: [4, 5] },
   { id: '100030', name: 'Malware signature match: generic trojan dropper', severity: [4, 5] },
 ];
-const MONITORED_HOSTS = ['web-app-07', 'auth-dc-01', 'auth-dc-02', 'erp-01', 'mail-01', 'proxy-03', 'dns-01'];
+const MONITORED_HOSTS = [
+  'web-app-07',
+  'auth-dc-01',
+  'auth-dc-02',
+  'erp-01',
+  'mail-01',
+  'proxy-03',
+  'dns-01',
+];
 
 // NOTE (documented interpretation — the brief's stories 1 and 4 conflict: story 4 wants
 // edr-mgr-01's FIRST-EVER event ~18h before the marker, but story 1 needs a correlated alert
@@ -840,15 +1361,22 @@ const MONITORED_HOSTS = ['web-app-07', 'auth-dc-01', 'auth-dc-02', 'erp-01', 'ma
 // light cadence") is confined to the last 18h; the brute-force-correlated alert is kept as the
 // one earlier exception, consistent with the brief's "best-effort given the date-shift" note.
 for (let i = 0; i < WAZUH_TRICKLE; i++) {
-  const ms = WAZUH_ONBOARD_START + Math.floor((i / WAZUH_TRICKLE) * (MARKER_MS - WAZUH_ONBOARD_START - 60000)) + randInt(0, 60000);
+  const ms =
+    WAZUH_ONBOARD_START +
+    Math.floor((i / WAZUH_TRICKLE) * (MARKER_MS - WAZUH_ONBOARD_START - 60000)) +
+    randInt(0, 60000);
   const rule = pick(WAZUH_RULES);
   const host = pick(MONITORED_HOSTS);
   docs.push(
     makeDoc(ms, {
       message: `Wazuh alert: ${rule.name} on ${host}`,
       event: {
-        module: 'wazuh', dataset: 'wazuh.alerts', kind: 'alert',
-        category: ['intrusion_detection', 'malware'], action: 'threat_detected', severity: pick(rule.severity),
+        module: 'wazuh',
+        dataset: 'wazuh.alerts',
+        kind: 'alert',
+        category: ['intrusion_detection', 'malware'],
+        action: 'threat_detected',
+        severity: pick(rule.severity),
       },
       observer: estateFor('edr-mgr-01'),
       host: { name: host, risk_score: Math.round((30 + rand() * 60) * 10) / 10 },
@@ -863,8 +1391,12 @@ docs.push(
   makeDoc(bruteEnd + 90000, {
     message: 'Wazuh alert: sshd: Multiple authentication failures on auth-dc-01',
     event: {
-      module: 'wazuh', dataset: 'wazuh.alerts', kind: 'alert',
-      category: ['intrusion_detection', 'malware'], action: 'threat_detected', severity: 5,
+      module: 'wazuh',
+      dataset: 'wazuh.alerts',
+      kind: 'alert',
+      category: ['intrusion_detection', 'malware'],
+      action: 'threat_detected',
+      severity: 5,
     },
     observer: estateFor('edr-mgr-01'),
     host: { name: 'auth-dc-01', risk_score: 92.5 },
@@ -881,13 +1413,27 @@ const ndjson = docs.map((d) => JSON.stringify(d)).join('\n') + '\n';
 const out = path.join(__dirname, 'tlsoc_security_logs.json.gz');
 fs.writeFileSync(out, zlib.gzipSync(Buffer.from(ndjson), { level: 9 }));
 
-console.log(`wrote ${docs.length} docs (${ndjson.length} bytes raw) -> ${out} (${fs.statSync(out).size} bytes gz)`);
+console.log(
+  `wrote ${docs.length} docs (${ndjson.length} bytes raw) -> ${out} (${
+    fs.statSync(out).size
+  } bytes gz)`
+);
 console.log(`brute-force docs: ${docs.filter((d) => d.tlsoc.story === 'brute-force').length}`);
 console.log(`waf-ids-spike docs: ${docs.filter((d) => d.tlsoc.story === 'waf-ids-spike').length}`);
-console.log(`onboarding-edr docs: ${docs.filter((d) => d.tlsoc.story === 'onboarding-edr').length}`);
-console.log(`onboarding-grievance docs: ${docs.filter((d) => d.tlsoc.story === 'onboarding-grievance').length}`);
+console.log(
+  `onboarding-edr docs: ${docs.filter((d) => d.tlsoc.story === 'onboarding-edr').length}`
+);
+console.log(
+  `onboarding-grievance docs: ${
+    docs.filter((d) => d.tlsoc.story === 'onboarding-grievance').length
+  }`
+);
 const distinctPrograms = new Set(docs.map((d) => d.observer.source_program));
 const distinctHosts = new Set(docs.map((d) => d.observer.source_host));
 console.log(`distinct observer.source_program: ${distinctPrograms.size}`);
 console.log(`distinct observer.source_host: ${distinctHosts.size}`);
-console.log(`event.ingested > @timestamp on all docs: ${docs.every((d) => d.event.ingested >= d['@timestamp'])}`);
+console.log(
+  `event.ingested > @timestamp on all docs: ${docs.every(
+    (d) => d.event.ingested >= d['@timestamp']
+  )}`
+);

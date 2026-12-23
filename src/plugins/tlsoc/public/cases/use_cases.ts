@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useCallback, useEffect, useState } from 'react';
 import { CoreStart } from 'opensearch-dashboards/public';
 import { CaseStatus, CaseComment, CaseCreateInput, CaseActivity } from '../../common/cases';
@@ -174,7 +172,9 @@ export function useCase(core: CoreStart, id: string) {
   return { caseItem, loading, error, reload, updateCase, addComment };
 }
 
-export interface HydratedAlert extends TlsocAlert { raw?: any; }
+export interface HydratedAlert extends TlsocAlert {
+  raw?: any;
+}
 
 export function useCaseAlerts(core: CoreStart, id: string) {
   const [alerts, setAlerts] = useState<HydratedAlert[]>([]);
@@ -182,13 +182,21 @@ export function useCaseAlerts(core: CoreStart, id: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
+    setLoading(true);
+    setError(null);
     try {
       const resp = (await core.http.get(`/api/tlsoc/cases/${id}/alerts`)) as any;
-      setAlerts(resp?.alerts ?? []); setMissingIds(resp?.missingIds ?? []);
-    } catch (e) { const err = e as any; setError(err?.body?.message ?? err?.message ?? 'Could not load linked alerts'); }
-    finally { setLoading(false); }
+      setAlerts(resp?.alerts ?? []);
+      setMissingIds(resp?.missingIds ?? []);
+    } catch (e) {
+      const err = e as any;
+      setError(err?.body?.message ?? err?.message ?? 'Could not load linked alerts');
+    } finally {
+      setLoading(false);
+    }
   }, [core, id]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
   return { alerts, missingIds, loading, error, reload: load };
 }

@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * TLSOC per-role route authorization (Task 5b.3c) — the product-level enforcement of the
  * human-approved role matrix, on top of the engine-level RBAC from 5b.3b.

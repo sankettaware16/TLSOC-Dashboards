@@ -14,11 +14,7 @@ describe('planColumns — investigation grid column selection (decision pinned h
       '@timestamp',
       'http.request.method',
     ]);
-    expect(plan.fields).toEqual([
-      'source.ip',
-      'http.request.method',
-      'http.response.status_code',
-    ]);
+    expect(plan.fields).toEqual(['source.ip', 'http.request.method', 'http.response.status_code']);
     expect(plan.fallbackSummary).toBe(false);
   });
 

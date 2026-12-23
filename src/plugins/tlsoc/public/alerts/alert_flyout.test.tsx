@@ -278,9 +278,7 @@ describe('AlertFlyout — Add exception action (v1.2.3 W4b, D9)', () => {
     ]);
 
     // The success confirmation renders.
-    expect(
-      wrapper.find('EuiCallOut[data-test-subj="tlsocAddExceptionDone"]')
-    ).toHaveLength(1);
+    expect(wrapper.find('EuiCallOut[data-test-subj="tlsocAddExceptionDone"]')).toHaveLength(1);
   });
 
   it('surfaces the server error verbatim (e.g. the DETECTION_WRITERS 403) without closing', async () => {

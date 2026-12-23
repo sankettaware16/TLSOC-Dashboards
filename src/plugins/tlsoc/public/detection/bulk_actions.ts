@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Bulk rule actions (v1.2.3 D8) — the PROB-25 idiom applied to the rules list: PURE
  * partition/merge/summarize helpers plus sequential client loops over the EXISTING per-rule

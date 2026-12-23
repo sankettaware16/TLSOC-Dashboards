@@ -7,7 +7,6 @@ import { loadAll } from 'js-yaml';
 import { buildWindow, compileToBucketLevelMonitor, compileToSigmaCorrelation } from './index';
 import { CountThreshold, ThresholdRuleDefinition } from './types';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const parse = (yaml: string): any[] => loadAll(yaml) as any[];
 
 const rule: ThresholdRuleDefinition = {
@@ -31,8 +30,7 @@ const rule: ThresholdRuleDefinition = {
   threshold: { operator: 'gt', value: 10 },
 };
 
-const BASE_NAME =
-  'brute_force_over_10_failed_ssh_logins_from_one_source_ip_in_5_minutes_base';
+const BASE_NAME = 'brute_force_over_10_failed_ssh_logins_from_one_source_ip_in_5_minutes_base';
 
 describe('compileToSigmaCorrelation — event_count correlation (export artifact, spec v2.1.0)', () => {
   it('emits a two-document YAML: the correlation rule then the base rule', () => {
@@ -58,7 +56,11 @@ describe('compileToSigmaCorrelation — event_count correlation (export artifact
       sel1: { 'event.module': 'ssh' },
       condition: 'sel0 and sel1',
     });
-    expect(base.logsource).toEqual({ category: 'authentication', product: 'linux', service: 'auth' });
+    expect(base.logsource).toEqual({
+      category: 'authentication',
+      product: 'linux',
+      service: 'auth',
+    });
   });
 
   it('the correlation timespan shares the monitor window single-source (cannot drift)', () => {
@@ -80,7 +82,9 @@ describe('compileToSigmaCorrelation — event_count correlation (export artifact
   });
 
   it('group-by is hyphenated and renders multiple fields', () => {
-    const [corr] = parse(compileToSigmaCorrelation({ ...rule, groupBy: ['source.ip', 'url.path'] }));
+    const [corr] = parse(
+      compileToSigmaCorrelation({ ...rule, groupBy: ['source.ip', 'url.path'] })
+    );
     expect(corr.correlation['group-by']).toEqual(['source.ip', 'url.path']);
     expect(corr.correlation.group_by).toBeUndefined();
   });

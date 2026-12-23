@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Single source of truth for SIEM source-type classification. Used by:
  *  - the client + route to fold observer.source_program buckets into types (classify),
@@ -64,7 +69,10 @@ const RULES: Array<[RegExp, SourceType]> = [
   [/modsec|modsecurity|waf|naxsi/i, 'waf'],
   [/suricata|snort|zeek|\bbro\b|\bids\b|\bips\b/i, 'ids'],
   [/wazuh|ossec|osquery|sysmon|\bedr\b|crowdstrike|defender|elastic-agent/i, 'edr'],
-  [/iptables|ufw|pfsense|opnsense|fortigate|firewall|\basa\b|palo|panos|fw[-_]|\bpf\b/i, 'firewall'],
+  [
+    /iptables|ufw|pfsense|opnsense|fortigate|firewall|\basa\b|palo|panos|fw[-_]|\bpf\b/i,
+    'firewall',
+  ],
   [/postfix|sendmail|exim|dovecot|smtp/i, 'mail'],
   [/sshd|sudo|\bpam\b|login|kerberos|winlogon|\bauth\b/i, 'auth'],
   [/sap|odoo|tally|peoplesoft|\berp/i, 'erp'],
@@ -92,7 +100,8 @@ export const TYPE_QUERY_STRING: Record<Exclude<SourceType, 'other'>, string> = {
   waf: 'modsec* OR modsecurity* OR waf* OR naxsi*',
   ids: 'suricata* OR snort* OR zeek* OR bro OR ids OR ips',
   edr: 'wazuh* OR ossec* OR osquery* OR sysmon* OR *edr* OR crowdstrike* OR defender*',
-  firewall: 'iptables* OR ufw* OR pfsense* OR opnsense* OR fortigate* OR firewall* OR palo* OR fw* OR pf',
+  firewall:
+    'iptables* OR ufw* OR pfsense* OR opnsense* OR fortigate* OR firewall* OR palo* OR fw* OR pf',
   mail: 'postfix* OR sendmail* OR exim* OR dovecot* OR smtp*',
   auth: 'sshd* OR sudo* OR pam* OR login* OR kerberos* OR auth*',
   erp: 'sap* OR odoo* OR tally* OR erp*',
@@ -107,7 +116,13 @@ export const TYPE_QUERY_STRING: Record<Exclude<SourceType, 'other'>, string> = {
 export function foldProgramsToTypes(
   programs: Array<{ program: string; events: number; endpoints?: number }>
 ): {
-  byType: Array<{ type: SourceType; label: string; events: number; sources: number; endpoints: number }>;
+  byType: Array<{
+    type: SourceType;
+    label: string;
+    events: number;
+    sources: number;
+    endpoints: number;
+  }>;
   otherPrograms: string[];
 } {
   const acc = new Map<SourceType, { events: number; sources: number; endpoints: number }>();

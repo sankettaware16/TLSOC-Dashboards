@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { coreMock, httpServerMock, httpServiceMock } from '../../../../core/server/mocks';
 import { loggerMock } from '@osd/logging/target/mocks';
 import { HttpAuth, RequestHandler } from '../../../../core/server';
@@ -21,13 +19,13 @@ import { CASE_SO_TYPE } from '../saved_objects';
 const flush = () => new Promise((r) => setImmediate(r));
 
 const authWithRoles = (backendRoles: string[]): HttpAuth =>
-  ({
+  (({
     get: jest.fn().mockReturnValue({
       status: 'authenticated',
       state: { authInfo: { backend_roles: backendRoles } },
     }),
     isAuthenticated: jest.fn(),
-  } as unknown) as HttpAuth;
+  } as unknown) as HttpAuth);
 
 function findHandler(
   router: ReturnType<typeof httpServiceMock.createRouter>,

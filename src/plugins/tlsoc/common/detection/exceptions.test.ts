@@ -142,7 +142,9 @@ describe('exceptionsToLucene — the doc-level ` AND NOT (…)` fragment', () =>
 
   it('is_one_of → field-grouped OR of quoted phrases', () =>
     expect(
-      exceptionsToLucene([{ field: 'source.ip', op: 'is_one_of', values: ['10.0.0.1', '10.0.0.2'] }])
+      exceptionsToLucene([
+        { field: 'source.ip', op: 'is_one_of', values: ['10.0.0.1', '10.0.0.2'] },
+      ])
     ).toBe(' AND NOT ((source.ip:"10.0.0.1" OR source.ip:"10.0.0.2"))'));
 
   it('contains → escaped substring wildcard (lucene.ts escaping)', () =>
@@ -174,9 +176,9 @@ describe('exceptionsToLucene — the doc-level ` AND NOT (…)` fragment', () =>
     ).toBe(' AND NOT (user.name:"svc" OR source.ip:"10.0.0.0/8")'));
 
   it('phrase escaping: quotes and backslashes escape exactly like lucene.ts', () =>
-    expect(
-      exceptionsToLucene([{ field: 'msg', op: 'equals', values: ['say "hi" \\ bye'] }])
-    ).toBe(' AND NOT (msg:"say \\"hi\\" \\\\ bye")'));
+    expect(exceptionsToLucene([{ field: 'msg', op: 'equals', values: ['say "hi" \\ bye'] }])).toBe(
+      ' AND NOT (msg:"say \\"hi\\" \\\\ bye")'
+    ));
 });
 
 describe('applyExceptionsToLucene', () => {
@@ -241,9 +243,9 @@ describe('exceptionsToFilterClause — the ready-to-append bool clause', () => {
   });
 
   it('wraps the must_not clauses in ONE bool clause', () =>
-    expect(
-      exceptionsToFilterClause([{ field: 'u', op: 'equals', values: ['svc'] }])
-    ).toEqual({ bool: { must_not: [{ term: { u: 'svc' } }] } }));
+    expect(exceptionsToFilterClause([{ field: 'u', op: 'equals', values: ['svc'] }])).toEqual({
+      bool: { must_not: [{ term: { u: 'svc' } }] },
+    }));
 });
 
 describe('ruleHasExceptions / exceptionFieldNames — the Sigma-export warning hooks', () => {

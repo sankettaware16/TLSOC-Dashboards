@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useCallback, useEffect, useState } from 'react';
 import {
   EuiBadge,
@@ -78,10 +76,13 @@ export function AlertsApp({ core, data, discover }: Props) {
     setEnd(e);
   }, []);
 
-  const onRefreshChange = useCallback(({ isPaused: p, refreshInterval: ri }: OnRefreshChangeProps) => {
-    setIsPaused(p);
-    setRefreshInterval(ri);
-  }, []);
+  const onRefreshChange = useCallback(
+    ({ isPaused: p, refreshInterval: ri }: OnRefreshChangeProps) => {
+      setIsPaused(p);
+      setRefreshInterval(ri);
+    },
+    []
+  );
 
   useEffect(() => {
     data.dataViews
@@ -93,7 +94,9 @@ export function AlertsApp({ core, data, discover }: Props) {
   const canInvestigate = useCallback(
     (a: TlsocAlert): boolean => {
       return (
-        !!discover?.urlGenerator && !!a.rule?.index && dataViews.some((dv) => dv.title === a.rule!.index)
+        !!discover?.urlGenerator &&
+        !!a.rule?.index &&
+        dataViews.some((dv) => dv.title === a.rule!.index)
       );
     },
     [discover, dataViews]
@@ -265,7 +268,10 @@ export function AlertsApp({ core, data, discover }: Props) {
           description: 'Add this alert to a case',
           icon: 'listAdd',
           type: 'icon',
-          onClick: (a: TlsocAlert) => { setAddTargets([a]); setShowAddToCase(true); },
+          onClick: (a: TlsocAlert) => {
+            setAddTargets([a]);
+            setShowAddToCase(true);
+          },
         },
       ],
     },
@@ -280,9 +286,7 @@ export function AlertsApp({ core, data, discover }: Props) {
               <h1>Alerts</h1>
             </EuiTitle>
             <EuiText color="subdued" size="s">
-              <p>
-                Triage fired detections — prioritize, acknowledge, and investigate.
-              </p>
+              <p>Triage fired detections — prioritize, acknowledge, and investigate.</p>
             </EuiText>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
@@ -363,7 +367,10 @@ export function AlertsApp({ core, data, discover }: Props) {
               <EuiButton
                 size="s"
                 iconType="listAdd"
-                onClick={() => { setAddTargets(bulkSelected); setShowAddToCase(true); }}
+                onClick={() => {
+                  setAddTargets(bulkSelected);
+                  setShowAddToCase(true);
+                }}
               >
                 Add to case
               </EuiButton>
@@ -386,9 +393,7 @@ export function AlertsApp({ core, data, discover }: Props) {
             <EuiEmptyPrompt
               iconType="bell"
               title={<h2>No alerts</h2>}
-              body={
-                <p>Alerts from your detections will appear here as monitors fire.</p>
-              }
+              body={<p>Alerts from your detections will appear here as monitors fire.</p>}
             />
           ) : (
             <EuiBasicTable
@@ -411,7 +416,10 @@ export function AlertsApp({ core, data, discover }: Props) {
           core={core}
           alerts={addTargets}
           onClose={() => setShowAddToCase(false)}
-          onDone={() => { setShowAddToCase(false); setBulkSelected([]); }}
+          onDone={() => {
+            setShowAddToCase(false);
+            setBulkSelected([]);
+          }}
         />
       ) : null}
 

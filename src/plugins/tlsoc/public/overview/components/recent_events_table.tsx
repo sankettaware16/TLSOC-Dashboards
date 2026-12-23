@@ -4,9 +4,22 @@
  */
 
 import React from 'react';
-import { EuiPanel, EuiTitle, EuiSpacer, EuiBasicTable, EuiBasicTableColumn, EuiBadge, EuiText, EuiHealth } from '@elastic/eui';
+import {
+  EuiPanel,
+  EuiTitle,
+  EuiSpacer,
+  EuiBasicTable,
+  EuiBasicTableColumn,
+  EuiBadge,
+  EuiText,
+  EuiHealth,
+} from '@elastic/eui';
 import { RecentEvent } from '../../../common/overview/types';
-import { classifySource, SOURCE_TYPE_LABELS, SourceType } from '../../../common/overview/source_types';
+import {
+  classifySource,
+  SOURCE_TYPE_LABELS,
+  SourceType,
+} from '../../../common/overview/source_types';
 import { typeColor } from '../type_colors';
 
 interface RecentEventsTableProps {
@@ -26,7 +39,9 @@ export const RecentEventsTable: React.FC<RecentEventsTableProps> = ({ events }) 
       field: 'timestamp',
       name: 'Time',
       width: '150px',
-      render: (ts: string | null) => <EuiText size="xs">{ts ? new Date(ts).toLocaleString() : '—'}</EuiText>,
+      render: (ts: string | null) => (
+        <EuiText size="xs">{ts ? new Date(ts).toLocaleString() : '—'}</EuiText>
+      ),
     },
     {
       field: 'sourceProgram',
@@ -44,12 +59,23 @@ export const RecentEventsTable: React.FC<RecentEventsTableProps> = ({ events }) 
         );
       },
     },
-    { field: 'endpoint', name: 'Endpoint', width: '110px', truncateText: true, render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText> },
+    {
+      field: 'endpoint',
+      name: 'Endpoint',
+      width: '110px',
+      truncateText: true,
+      render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText>,
+    },
     {
       field: 'kind',
       name: 'Kind',
       width: '70px',
-      render: (v: string | null) => (v === 'alert' ? <EuiBadge color="warning">alert</EuiBadge> : <EuiText size="xs">{v ?? '—'}</EuiText>),
+      render: (v: string | null) =>
+        v === 'alert' ? (
+          <EuiBadge color="warning">alert</EuiBadge>
+        ) : (
+          <EuiText size="xs">{v ?? '—'}</EuiText>
+        ),
     },
     {
       field: 'outcome',
@@ -57,8 +83,18 @@ export const RecentEventsTable: React.FC<RecentEventsTableProps> = ({ events }) 
       width: '90px',
       render: (v: string | null) => (v ? <EuiBadge color={outcomeColor(v)}>{v}</EuiBadge> : '—'),
     },
-    { field: 'sourceIp', name: 'Source IP', width: '120px', render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText> },
-    { field: 'country', name: 'Country', width: '110px', render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText> },
+    {
+      field: 'sourceIp',
+      name: 'Source IP',
+      width: '120px',
+      render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText>,
+    },
+    {
+      field: 'country',
+      name: 'Country',
+      width: '110px',
+      render: (v: string | null) => <EuiText size="xs">{v ?? '—'}</EuiText>,
+    },
     {
       field: 'ruleName',
       name: 'Detail',
@@ -77,7 +113,12 @@ export const RecentEventsTable: React.FC<RecentEventsTableProps> = ({ events }) 
         <h3>Recent events</h3>
       </EuiTitle>
       <EuiSpacer size="s" />
-      <EuiBasicTable items={events} columns={columns} tableLayout="fixed" noItemsMessage="No events in this range." />
+      <EuiBasicTable
+        items={events}
+        columns={columns}
+        tableLayout="fixed"
+        noItemsMessage="No events in this range."
+      />
     </EuiPanel>
   );
 };

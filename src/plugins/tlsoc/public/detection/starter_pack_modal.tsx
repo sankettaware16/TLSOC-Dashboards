@@ -115,7 +115,6 @@ export function StarterPackModal({ core, onClose, onInstalled }: Props) {
         installed += 1;
         setStatus(pack.id, { state: 'installed' });
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const err = e as any;
         const statusCode = err?.response?.status ?? err?.body?.statusCode;
         if (statusCode === 409) {
@@ -136,7 +135,10 @@ export function StarterPackModal({ core, onClose, onInstalled }: Props) {
     // PROB-25 idiom: ONE summary toast, whatever happened per rule.
     const summary = `Installed ${installed} · already present ${skipped} · failed ${failed}`;
     if (failed > 0) {
-      core.notifications.toasts.addDanger({ title: 'Starter pack: some rules failed', text: summary });
+      core.notifications.toasts.addDanger({
+        title: 'Starter pack: some rules failed',
+        text: summary,
+      });
     } else if (installed > 0) {
       core.notifications.toasts.addSuccess({ title: 'Starter pack installed', text: summary });
     } else {
@@ -178,7 +180,12 @@ export function StarterPackModal({ core, onClose, onInstalled }: Props) {
       width: '200px',
       render: (pack: PackRule) => {
         const status = statuses[pack.id];
-        if (!status) return <EuiText size="xs" color="subdued">—</EuiText>;
+        if (!status)
+          return (
+            <EuiText size="xs" color="subdued">
+              —
+            </EuiText>
+          );
         switch (status.state) {
           case 'installing':
             return <EuiBadge color="default">Installing…</EuiBadge>;
@@ -193,7 +200,11 @@ export function StarterPackModal({ core, onClose, onInstalled }: Props) {
               </EuiText>
             );
           default:
-            return <EuiText size="xs" color="subdued">—</EuiText>;
+            return (
+              <EuiText size="xs" color="subdued">
+                —
+              </EuiText>
+            );
         }
       },
     },
@@ -207,9 +218,9 @@ export function StarterPackModal({ core, onClose, onInstalled }: Props) {
       <EuiModalBody>
         <EuiText size="s">
           <p>
-            10 curated detections for a campus SOC (SSH brute force, web scanning, WAF/IDS
-            bursts, DNS anomalies…). All rules install <strong>disabled</strong> — review each
-            one, then enable it from the list. Rules that already exist (by name) are skipped.
+            10 curated detections for a campus SOC (SSH brute force, web scanning, WAF/IDS bursts,
+            DNS anomalies…). All rules install <strong>disabled</strong> — review each one, then
+            enable it from the list. Rules that already exist (by name) are skipped.
           </p>
         </EuiText>
         <EuiSpacer size="m" />

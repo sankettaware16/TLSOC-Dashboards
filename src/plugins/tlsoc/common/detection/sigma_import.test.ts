@@ -61,7 +61,10 @@ describe('parseSigmaImport — round-trip stateless, per operator', () => {
     ['gte', { field: 'http.response.status_code', operator: 'gte', value: 500 }],
     ['lt', { field: 'x', operator: 'lt', value: 1 }],
     ['lte', { field: 'x', operator: 'lte', value: 1 }],
-    ['matches_regex', { field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' }],
+    [
+      'matches_regex',
+      { field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' },
+    ],
   ];
 
   it.each(cases)('%s round-trips losslessly', (_label, condition) => {
@@ -124,7 +127,10 @@ describe('parseSigmaImport — round-trip stateless metadata', () => {
       description: 'Detects repeated SSH auth failures from a single source.',
       severity: 'high',
       index: 'fosstlsoc-logs-*',
-      group: { logic: 'AND', conditions: [{ field: 'event.module', operator: 'equals', value: 'ssh' }] },
+      group: {
+        logic: 'AND',
+        conditions: [{ field: 'event.module', operator: 'equals', value: 'ssh' }],
+      },
       references: ['https://example.test/rule'],
       author: 'TLSOC',
       date: '2026/06/22',
@@ -644,7 +650,9 @@ tags:
       ])
     );
     expect(rule.group.conditions).toHaveLength(2);
-    expect(rule.falsePositives).toEqual(['Misconfigured automation retrying with the wrong credentials']);
+    expect(rule.falsePositives).toEqual([
+      'Misconfigured automation retrying with the wrong credentials',
+    ]);
     expect(rule.threat).toEqual([
       {
         framework: 'MITRE ATT&CK',

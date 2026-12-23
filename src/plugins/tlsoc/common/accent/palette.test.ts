@@ -130,7 +130,9 @@ describe('buildAccentCss', () => {
 
   it('recolors the filled-button press shadow with the compiled formula (rgba(HSL darken 10%, 0.28))', () => {
     for (const css of [light, dark]) {
-      expect(css).toContain('.euiButton--primary.euiButton--fill:not([class*=isDisabled]):active {');
+      expect(css).toContain(
+        '.euiButton--primary.euiButton--fill:not([class*=isDisabled]):active {'
+      );
       expect(css).toContain(
         '.euiButtonIcon--primary.euiButtonIcon--fill:not([class*=isDisabled]):active {'
       );
@@ -241,7 +243,7 @@ describe('buildAccentCss', () => {
       expect(css).toContain('.euiCheckbox__input:checked:not([disabled])');
       expect(css).toContain('.euiRadio__input:checked:not([disabled])');
       expect(css).toContain(
-        ".euiSwitch--primary .euiSwitch__button[aria-checked=true]:not(:disabled) .euiSwitch__body"
+        '.euiSwitch--primary .euiSwitch__button[aria-checked=true]:not(:disabled) .euiSwitch__body'
       );
       expect(css).toContain(':not(.euiStepNumber--warning)');
     }

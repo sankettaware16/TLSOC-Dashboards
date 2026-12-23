@@ -19,8 +19,6 @@ import {
   assertValidValueListInput,
 } from '../../common/value_lists';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const LISTS_API = '/api/tlsoc/value_lists';
 
 function getHandler(
@@ -170,7 +168,9 @@ describe('value-list routes', () => {
 
       await getHandler(router, 'post', LISTS_API)(
         makeContext(transport),
-        req({ body: { name: 'Known Bad IPs', type: 'ip', values: ['10.0.0.66', '192.168.0.0/16'] } }),
+        req({
+          body: { name: 'Known Bad IPs', type: 'ip', values: ['10.0.0.66', '192.168.0.0/16'] },
+        }),
         response
       );
 
@@ -235,9 +235,11 @@ describe('value-list routes', () => {
       registerValueListRoutes(router, logger);
       const conflict: any = new Error('version conflict');
       conflict.meta = { statusCode: 409 };
-      const transport = jest.fn().mockImplementation(({ path }: any) =>
-        path === '/tlsoc-value-lists' ? Promise.resolve({ body: {} }) : Promise.reject(conflict)
-      );
+      const transport = jest
+        .fn()
+        .mockImplementation(({ path }: any) =>
+          path === '/tlsoc-value-lists' ? Promise.resolve({ body: {} }) : Promise.reject(conflict)
+        );
       const response = httpServerMock.createResponseFactory();
 
       await getHandler(router, 'post', LISTS_API)(
@@ -298,11 +300,7 @@ describe('value-list routes', () => {
       });
       const response = httpServerMock.createResponseFactory();
 
-      await getHandler(router, 'get', LISTS_API)(
-        makeContext(transport, soFind),
-        req({}),
-        response
-      );
+      await getHandler(router, 'get', LISTS_API)(makeContext(transport, soFind), req({}), response);
 
       expect(response.ok).toHaveBeenCalledWith({
         body: {
@@ -395,9 +393,11 @@ describe('value-list routes', () => {
 
     it('happy path: values replaced in place, type/name identity preserved', async () => {
       registerValueListRoutes(router, logger);
-      const transport = jest.fn().mockImplementation(({ method }: any) =>
-        method === 'GET' ? Promise.resolve(existingDoc) : Promise.resolve({ body: {} })
-      );
+      const transport = jest
+        .fn()
+        .mockImplementation(({ method }: any) =>
+          method === 'GET' ? Promise.resolve(existingDoc) : Promise.resolve({ body: {} })
+        );
       const response = httpServerMock.createResponseFactory();
 
       await getHandler(router, 'put', `${LISTS_API}/{id}`)(
@@ -453,7 +453,10 @@ describe('value-list routes', () => {
 
     it('growing past the inline cap warns, naming the inline rules left on old values', async () => {
       registerValueListRoutes(router, logger);
-      const bigValues = Array.from({ length: 901 }, (_, i) => `10.0.${Math.floor(i / 250)}.${i % 250}/32`);
+      const bigValues = Array.from(
+        { length: 901 },
+        (_, i) => `10.0.${Math.floor(i / 250)}.${i % 250}/32`
+      );
       const transport = jest.fn().mockImplementation(({ method, path }: any) => {
         if (method === 'GET' && path === '/tlsoc-value-lists/_doc/bad_ips') {
           return Promise.resolve(existingDoc);
@@ -520,11 +523,7 @@ describe('value-list routes', () => {
 });
 
 describe('prepareIndicatorMatchRule — the save gate', () => {
-  const esWith = (impl: {
-    listDoc?: any;
-    fieldCaps?: any;
-    fieldCapsError?: any;
-  }) => ({
+  const esWith = (impl: { listDoc?: any; fieldCaps?: any; fieldCapsError?: any }) => ({
     transport: {
       request: jest.fn().mockImplementation(({ path }: any) => {
         if (path.startsWith('/tlsoc-value-lists/_doc/')) {
@@ -697,9 +696,7 @@ describe('syncIndicatorListMonitors — the inline drift-repair sweep', () => {
       { force: true }
     );
 
-    expect(
-      transport.mock.calls.some((c: any[]) => c[0].method === 'PUT')
-    ).toBe(false);
+    expect(transport.mock.calls.some((c: any[]) => c[0].method === 'PUT')).toBe(false);
   });
 
   it('an over-cap list is SKIPPED with a warning — never truncated, never flipped', async () => {

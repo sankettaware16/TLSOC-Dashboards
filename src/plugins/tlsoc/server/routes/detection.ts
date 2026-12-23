@@ -13,8 +13,6 @@ import {
 } from '../../common/detection';
 import { ensureStateIndex } from '../lib/new_terms_state';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Pull the fired group-key arrays out of a bucket-level Alerting `_execute` response.
  * Triggered groups live at
@@ -57,9 +55,7 @@ export function registerExecuteDetectionRoute(router: IRouter, logger: Logger) {
           // type needs no edit here; an unknown id 400s BY NAME instead of a generic schema error.
           mode: schema.string(),
           rule: schema.object({}, { unknowns: 'allow' }),
-          timeRange: schema.maybe(
-            schema.object({ from: schema.string(), to: schema.string() })
-          ),
+          timeRange: schema.maybe(schema.object({ from: schema.string(), to: schema.string() })),
         }),
       },
     },

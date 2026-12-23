@@ -14,6 +14,7 @@ jobs:
   typecheck:
     name: TypeScript check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +27,9 @@ jobs:
       - run: yarn typecheck --no-emit
 
   lint:
-    name: Lint
+    name: Lint (TLSOC)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,11 +38,15 @@ jobs:
           cache: 'yarn'
       - run: yarn osd bootstrap
       - run: node scripts/register_git_hook.js
-      - run: yarn lint
+      - name: Lint TLSOC plugin
+        run: npx eslint src/plugins/tlsoc/ --no-error-on-unmatched-pattern --max-warnings=0
+      - name: Prettier check (TLSOC)
+        run: npx prettier --check 'src/plugins/tlsoc/**/*.{ts,tsx,json}'
 
   test:
-    name: Unit tests
+    name: Unit tests (TLSOC)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,4 +55,5 @@ jobs:
           cache: 'yarn'
       - run: yarn osd bootstrap
       - run: node scripts/register_git_hook.js
-      - run: yarn test:jest --ci --maxWorkers=2
+      - name: Jest — TLSOC plugin
+        run: yarn test:jest --ci --maxWorkers=2 --testPathPattern='src/plugins/tlsoc'

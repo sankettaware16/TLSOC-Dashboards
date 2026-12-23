@@ -23,10 +23,7 @@ export const FALLBACK_ACTOR = 'analyst';
  * `auth` service, or any unexpected state — it falls back to {@link FALLBACK_ACTOR} rather than
  * throwing, because audit attribution must never break a case mutation.
  */
-export function getCurrentActor(
-  request: OpenSearchDashboardsRequest,
-  auth?: HttpAuth
-): string {
+export function getCurrentActor(request: OpenSearchDashboardsRequest, auth?: HttpAuth): string {
   try {
     const principals = getPrincipalsFromRequest(request, auth);
     const users = principals.users ?? [];

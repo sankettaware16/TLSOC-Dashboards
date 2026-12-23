@@ -245,7 +245,8 @@ export function assertValidValueListInput(input: {
     const shown = errors
       .slice(0, THROWN_ERROR_LINES)
       .map((e) => `line ${e.index + 1} ("${e.value}"): ${e.reason}`);
-    const more = errors.length > THROWN_ERROR_LINES ? `; and ${errors.length - THROWN_ERROR_LINES} more` : '';
+    const more =
+      errors.length > THROWN_ERROR_LINES ? `; and ${errors.length - THROWN_ERROR_LINES} more` : '';
     throw new Error(`Value list has invalid values — ${shown.join('; ')}${more}.`);
   }
 }

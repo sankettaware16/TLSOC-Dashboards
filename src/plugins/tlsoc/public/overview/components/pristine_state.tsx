@@ -32,7 +32,11 @@ interface PristineStateProps {
  * onboarding their first endpoint + log source with copy-paste commands. Polls in the background
  * and auto-flips to the live cockpit the moment data arrives; a Refresh button forces a re-check.
  */
-export const PristineState: React.FC<PristineStateProps> = ({ indexPattern, onRefresh, refreshing }) => {
+export const PristineState: React.FC<PristineStateProps> = ({
+  indexPattern,
+  onRefresh,
+  refreshing,
+}) => {
   return (
     <>
       {/* Hero */}
@@ -44,7 +48,7 @@ export const PristineState: React.FC<PristineStateProps> = ({ indexPattern, onRe
         <EuiText color="subdued">
           <p>
             No logs are flowing yet. TLSOC collects logs <strong>agentlessly</strong> — you point a
-            device's rsyslog forwarder at the collector and its logs are parsed, normalized and
+            device&apos;s rsyslog forwarder at the collector and its logs are parsed, normalized and
             searchable here. Onboard your first source below and this page turns into your live SOC
             overview automatically.
           </p>
@@ -88,7 +92,7 @@ export const PristineState: React.FC<PristineStateProps> = ({ indexPattern, onRe
             </EuiText>
             <EuiSpacer size="s" />
             <EuiButton fill iconType="refresh" onClick={onRefresh} isLoading={refreshing} fullWidth>
-              I've onboarded a source — refresh
+              I&apos;ve onboarded a source — refresh
             </EuiButton>
 
             <EuiHorizontalRule margin="m" />

@@ -1,0 +1,68 @@
+# TLSOC — SAML 2.0 authentication config example
+# Copy this file, fill in your values, then apply with securityadmin.sh (see authentication-guide.md).
+#
+# SAML replaces password login with your university's Identity Provider (Shibboleth, Azure AD,
+# Okta, Keycloak, etc.). Users click "Log in" and are redirected to the IdP.
+#
+# Prerequisites:
+#   - Your IdP's metadata XML URL or file
+#   - A SAML SP entity ID registered with your IdP (e.g. "https://tlsoc.example.edu")
+#   - The IdP's signing certificate (PEM, if not in the metadata)
+#
+# IMPORTANT: You must ALSO change the Dashboards config (opensearch_dashboards.yml) —
+# see the authentication guide for the required Dashboards-side settings.
+
+---
+_meta:
+  type: "config"
+  config_version: 2
+
+config:
+  dynamic:
+    authc:
+      # Keep internal_auth so the admin account works for API calls and recovery.
+      internal_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 0
+        http_authenticator:
+          type: basic
+          challenge: false
+        authentication_backend:
+          type: internal
+
+      saml_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 1
+        http_authenticator:
+          type: saml
+          challenge: true
+          config:
+            # --- IdP metadata (pick ONE) ---
+            # Option A: URL (auto-refreshed)
+            idp.metadata_url: "https://idp.example.edu/simplesaml/saml2/idp/metadata.php"
+            # Option B: local file (mount into the container)
+            # idp.metadata_file: "/usr/share/opensearch/config/idp-metadata.xml"
+
+            # --- IdP entity ID (from the metadata) ---
+            idp.entity_id: "https://idp.example.edu/simplesaml/saml2/idp/metadata.php"
+
+            # --- SP (TLSOC) entity ID (register this with your IdP) ---
+            sp.entity_id: "https://tlsoc.example.edu"
+
+            # --- OSD Dashboards callback URL ---
+            opensearch_dashboards_url: "https://tlsoc.example.edu:5601"
+
+            # --- Attribute mapping ---
+            # Map IdP attributes to OpenSearch fields.
+            subject_key: "NameID"
+            roles_key: "Role"
+            # For Azure AD:
+            #   roles_key: "http://schemas.microsoft.com/ws/2008/06/identity/claims/groups"
+
+            # Exchange key — generate with: openssl rand -hex 32
+            exchange_key: "CHANGE_ME_GENERATE_WITH_openssl_rand_hex_32"
+
+        authentication_backend:
+          type: noop

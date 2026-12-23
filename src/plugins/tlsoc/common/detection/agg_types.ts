@@ -66,9 +66,7 @@ export interface AggregationSpec {
  * - 'dsl': ready bool-filter clauses (the PPL where-expression mapping — term/range/
  *   wildcard/terms/bool per research_r4 §3.4, null-guards included by the producer).
  */
-export type AggFilter =
-  | { kind: 'lucene'; query: string }
-  | { kind: 'dsl'; clauses: object[] };
+export type AggFilter = { kind: 'lucene'; query: string } | { kind: 'dsl'; clauses: object[] };
 
 /** Everything compileAggregationRule needs. Producers fill it; the compiler adds nothing. */
 export interface AggregationCompileInput {

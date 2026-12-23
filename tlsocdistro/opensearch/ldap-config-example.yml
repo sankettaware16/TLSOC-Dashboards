@@ -1,0 +1,95 @@
+# TLSOC — LDAPS authentication config example
+# Copy this file, fill in your values, then apply with securityadmin.sh (see authentication-guide.md).
+#
+# This configures OpenSearch to authenticate users against an LDAP/AD directory over TLS (LDAPS).
+# Dashboards config (opensearch_dashboards.yml) stays on "basicauth" — the browser sends
+# username+password, Dashboards forwards them to OpenSearch, and OpenSearch validates against LDAP.
+#
+# Prerequisites:
+#   - Your LDAP server's CA certificate (PEM format)
+#   - A read-only bind account (never use an admin DN here)
+#   - The user and group search bases for your directory
+
+---
+_meta:
+  type: "config"
+  config_version: 2
+
+config:
+  dynamic:
+    authc:
+      # Keep internal_auth so the admin account still works if LDAP is down.
+      internal_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 0
+        http_authenticator:
+          type: basic
+          challenge: false
+        authentication_backend:
+          type: internal
+
+      ldap_auth:
+        http_enabled: true
+        transport_enabled: true
+        order: 1
+        http_authenticator:
+          type: basic
+          challenge: true
+        authentication_backend:
+          type: ldap
+          config:
+            # --- Connection ---
+            hosts:
+              - "ldaps://ldap.example.edu:636"
+            # For plain LDAP (port 389) with STARTTLS:
+            #   - "ldap://ldap.example.edu:389"
+            # enable_ssl: true
+            # enable_start_tls: true
+
+            enable_ssl: true
+            # Path INSIDE the OpenSearch container (mount via docker-compose volumes).
+            pemtrustedcas_filepath: "/usr/share/opensearch/config/ldap-ca.pem"
+            verify_hostnames: true
+
+            # --- Bind account (read-only service account) ---
+            bind_dn: "cn=readonly,ou=service-accounts,dc=example,dc=edu"
+            password: "CHANGE_ME_LDAP_BIND_PASSWORD"
+
+            # --- User search ---
+            userbase: "ou=people,dc=example,dc=edu"
+            usersearch: "(uid={0})"
+            # For Active Directory, use:
+            #   usersearch: "(sAMAccountName={0})"
+            #   userbase: "CN=Users,DC=example,DC=edu"
+
+            # Connection pool
+            connect_timeout: 5000
+            response_timeout: 5000
+
+    authz:
+      ldap_authz:
+        http_enabled: true
+        transport_enabled: true
+        authorization_backend:
+          type: ldap
+          config:
+            hosts:
+              - "ldaps://ldap.example.edu:636"
+            enable_ssl: true
+            pemtrustedcas_filepath: "/usr/share/opensearch/config/ldap-ca.pem"
+            verify_hostnames: true
+
+            bind_dn: "cn=readonly,ou=service-accounts,dc=example,dc=edu"
+            password: "CHANGE_ME_LDAP_BIND_PASSWORD"
+
+            # --- Group search (maps LDAP groups → OpenSearch backend roles) ---
+            userbase: "ou=people,dc=example,dc=edu"
+            usersearch: "(uid={0})"
+            rolebase: "ou=groups,dc=example,dc=edu"
+            rolesearch: "(member={0})"
+            rolename: "cn"
+            # For Active Directory nested groups:
+            #   rolesearch: "(member:1.2.840.113556.1.4.1941:={0})"
+            #   userroleattribute: "memberOf"
+            #   resolve_nested_roles: true

@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useEffect, useMemo, useState } from 'react';
 import {
   EuiButton,
@@ -215,7 +213,11 @@ export function ValueListFlyout({ core, existing, onClose, onSaved }: Props) {
               rows={12}
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
-              placeholder={type === 'ip' ? '10.0.0.66\n192.168.0.0/16\n2001:db8::1' : 'evil.example.com\nmimikatz.exe'}
+              placeholder={
+                type === 'ip'
+                  ? '10.0.0.66\n192.168.0.0/16\n2001:db8::1'
+                  : 'evil.example.com\nmimikatz.exe'
+              }
               aria-label="Value list values, one per line"
             />
           )}
@@ -236,7 +238,9 @@ export function ValueListFlyout({ core, existing, onClose, onSaved }: Props) {
             <EuiCallOut
               color="danger"
               iconType="alert"
-              title={`${valueErrors.length} value${valueErrors.length === 1 ? ' is' : 's are'} invalid`}
+              title={`${valueErrors.length} value${
+                valueErrors.length === 1 ? ' is' : 's are'
+              } invalid`}
             >
               <ul>
                 {valueErrors.slice(0, SHOWN_ERRORS).map((err) => (
@@ -257,8 +261,8 @@ export function ValueListFlyout({ core, existing, onClose, onSaved }: Props) {
             <EuiSpacer size="s" />
             <EuiCallOut color="danger" iconType="alert" title="Too many values">
               <p>
-                {values.length} values — the maximum is {VALUE_LIST_MAX_VALUES}: the engine
-                refuses larger lookups at every monitor run. Split the list.
+                {values.length} values — the maximum is {VALUE_LIST_MAX_VALUES}: the engine refuses
+                larger lookups at every monitor run. Split the list.
               </p>
             </EuiCallOut>
           </>

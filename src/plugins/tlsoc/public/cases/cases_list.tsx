@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useState } from 'react';
 import {
   EuiBadge,
@@ -109,9 +107,9 @@ export function CasesList({ core, onOpen }: Props) {
     { id: 'low', label: 'Low' },
   ];
 
-  const allTagOptions = Array.from(
-    new Set(cases.flatMap((c) => c.tags ?? []))
-  ).map((t) => ({ label: t }));
+  const allTagOptions = Array.from(new Set(cases.flatMap((c) => c.tags ?? []))).map((t) => ({
+    label: t,
+  }));
 
   const visible = cases.filter((c) => {
     const statusMatch =
@@ -119,10 +117,8 @@ export function CasesList({ core, onOpen }: Props) {
       (statusFilter === 'open' && c.status !== 'Closed') ||
       (statusFilter === 'closed' && c.status === 'Closed');
     const sevMatch = sevFilter === 'all' || c.severity === sevFilter;
-    const categoryMatch =
-      categoryFilter === 'all' || (c.category || '') === categoryFilter;
-    const tagMatch =
-      tagFilter.length === 0 || tagFilter.some((t) => (c.tags ?? []).includes(t));
+    const categoryMatch = categoryFilter === 'all' || (c.category || '') === categoryFilter;
+    const tagMatch = tagFilter.length === 0 || tagFilter.some((t) => (c.tags ?? []).includes(t));
     return statusMatch && sevMatch && categoryMatch && tagMatch;
   });
 
@@ -395,7 +391,11 @@ export function CasesList({ core, onOpen }: Props) {
           </EuiModalHeader>
           <EuiModalBody>
             <EuiForm>
-              <EuiFormRow label="Title" isInvalid={createTitle.trim() === ''} error="Title is required">
+              <EuiFormRow
+                label="Title"
+                isInvalid={createTitle.trim() === ''}
+                error="Title is required"
+              >
                 <EuiFieldText
                   value={createTitle}
                   onChange={(e) => setCreateTitle(e.target.value)}

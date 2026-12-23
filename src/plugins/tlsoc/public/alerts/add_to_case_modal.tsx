@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useEffect, useState } from 'react';
 import {
   EuiButton,
@@ -91,9 +89,7 @@ export function AddToCaseModal({ core, alerts, onClose, onDone }: Props) {
     : [];
 
   const isConfirmDisabled =
-    busy ||
-    (mode === 'existing' && !selectedCaseId) ||
-    (mode === 'new' && !newTitle.trim());
+    busy || (mode === 'existing' && !selectedCaseId) || (mode === 'new' && !newTitle.trim());
 
   const handleConfirm = async () => {
     setBusy(true);

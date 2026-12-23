@@ -86,13 +86,11 @@ export function DetectionsApp({ core, data }: Props) {
 
   const openEdit = async (soId: string) => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const resp = (await core.http.get(`/api/tlsoc/detection/monitors/${soId}`)) as any;
       setEditTarget({ soId, mode: resp.mode, rule: resp.rule, enabled: resp.enabled ?? true });
       setImportTarget(null);
       setView('builder');
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       core.notifications.toasts.addDanger({
         title: 'Could not open detection',

@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * Pure query helpers for the SIEM-cockpit Overview route: window→duration, mapping-aware keyword
  * resolution (works on templateless text+.keyword AND template-backed keyword indices), the main
@@ -63,7 +68,9 @@ export type StringDimension = typeof STRING_DIMENSIONS[number];
 /** Date/other fields whose mere presence gates a widget (not aggregated as terms). */
 export const PRESENCE_FIELDS = ['event.ingested'] as const;
 
-type FieldCaps = { fields?: Record<string, Record<string, { aggregatable?: boolean }>> } | undefined;
+type FieldCaps =
+  | { fields?: Record<string, Record<string, { aggregatable?: boolean }>> }
+  | undefined;
 
 /**
  * Return the aggregatable field name for `base`, or null if neither `base` nor `<base>.keyword` is
@@ -148,23 +155,35 @@ export function buildOverviewAggs(
     // ingest-heartbeat sparkline (per-minute, last 60m)
     last_60m: {
       filter: { range: { '@timestamp': { gte: 'now-60m' } } },
-      aggs: { per_min: { date_histogram: { field: '@timestamp', fixed_interval: '1m', min_doc_count: 0 } } },
+      aggs: {
+        per_min: {
+          date_histogram: { field: '@timestamp', fixed_interval: '1m', min_doc_count: 0 },
+        },
+      },
     },
     freshness: { max: { field: '@timestamp' } },
     // coverage cardinalities
     log_sources: src ? { cardinality: { field: src } } : undefined,
     endpoints: host ? { cardinality: { field: host } } : undefined,
-    endpoints_hostname: dims['host.name'] ? { cardinality: { field: dims['host.name'] } } : undefined,
+    endpoints_hostname: dims['host.name']
+      ? { cardinality: { field: dims['host.name'] } }
+      : undefined,
     orgs: dims['observer.org'] ? { cardinality: { field: dims['observer.org'] } } : undefined,
     depts: dims['observer.dept'] ? { cardinality: { field: dims['observer.dept'] } } : undefined,
     // top talkers
     top_source_ips: { terms: { field: 'source.ip', size: 10 } },
     top_endpoints: host ? { terms: { field: host, size: 10 } } : undefined,
     top_sources: src ? { terms: { field: src, size: 10 } } : undefined,
-    top_depts: dims['observer.dept'] ? { terms: { field: dims['observer.dept'], size: 10 } } : undefined,
+    top_depts: dims['observer.dept']
+      ? { terms: { field: dims['observer.dept'], size: 10 } }
+      : undefined,
     // value lists for the filter bar (small, exhaustive for these low-cardinality dims)
-    org_values: dims['observer.org'] ? { terms: { field: dims['observer.org'], size: 50 } } : undefined,
-    env_values: dims['observer.env'] ? { terms: { field: dims['observer.env'], size: 20 } } : undefined,
+    org_values: dims['observer.org']
+      ? { terms: { field: dims['observer.org'], size: 50 } }
+      : undefined,
+    env_values: dims['observer.env']
+      ? { terms: { field: dims['observer.env'], size: 20 } }
+      : undefined,
     // source-type breakdown: raw programs (folded to types client-side) + endpoints per program
     programs: src
       ? {
@@ -178,8 +197,12 @@ export function buildOverviewAggs(
       ...(src ? { aggs: { by_source: { terms: { field: src, size: 40 } } } } : {}),
     },
     // outcome + ECS semantics
-    event_outcome: dims['event.outcome'] ? { terms: { field: dims['event.outcome'], size: 6 } } : undefined,
-    event_category: dims['event.category'] ? { terms: { field: dims['event.category'], size: 12 } } : undefined,
+    event_outcome: dims['event.outcome']
+      ? { terms: { field: dims['event.outcome'], size: 6 } }
+      : undefined,
+    event_category: dims['event.category']
+      ? { terms: { field: dims['event.category'], size: 12 } }
+      : undefined,
     event_kind: dims['event.kind'] ? { terms: { field: dims['event.kind'], size: 8 } } : undefined,
     // http status classes (works on web/proxy data)
     http_status_class: {
@@ -206,7 +229,12 @@ export function buildOverviewAggs(
       : undefined,
     // ingest lag percentiles (script) — gated on event.ingested present
     ingest_lag: hasIngested
-      ? { percentiles: { percents: [50, 95], script: { lang: 'painless', source: INGEST_LAG_SCRIPT } } }
+      ? {
+          percentiles: {
+            percents: [50, 95],
+            script: { lang: 'painless', source: INGEST_LAG_SCRIPT },
+          },
+        }
       : undefined,
     // recent events
     recent_events: {
@@ -237,7 +265,11 @@ export function buildOverviewAggs(
   return {
     size: 0,
     track_total_hits: true,
-    query: { bool: { filter: [{ range: { '@timestamp': { gte: win.from, lte: win.to } } }, ...filterClauses] } },
+    query: {
+      bool: {
+        filter: [{ range: { '@timestamp': { gte: win.from, lte: win.to } } }, ...filterClauses],
+      },
+    },
     aggs,
   };
 }
@@ -253,13 +285,18 @@ export function buildInventoryAggs(
 ): Record<string, unknown> {
   const host = dims['observer.source_host'];
   const src = dims['observer.source_program'];
-  const perTerm = { firstSeen: { min: { field: '@timestamp' } }, lastSeen: { max: { field: '@timestamp' } } };
+  const perTerm = {
+    firstSeen: { min: { field: '@timestamp' } },
+    lastSeen: { max: { field: '@timestamp' } },
+  };
   const aggs: Record<string, unknown> = {};
   if (host) aggs.hosts = { terms: { field: host, size: 500 }, aggs: perTerm };
   if (src) aggs.sources = { terms: { field: src, size: 500 }, aggs: perTerm };
   return {
     size: 0,
-    query: { bool: { filter: [{ range: { '@timestamp': { gte: 'now-30d' } } }, ...filterClauses] } },
+    query: {
+      bool: { filter: [{ range: { '@timestamp': { gte: 'now-30d' } } }, ...filterClauses] },
+    },
     aggs,
   };
 }
@@ -316,10 +353,15 @@ export function toOverviewViewModel(
 
   const ingestValues = aggs.ingest_lag?.values;
   const parseFallbackPct =
-    aggs.parse_fallback && total > 0 ? (aggs.parse_fallback.doc_count ?? 0) / total : aggs.parse_fallback ? 0 : null;
+    aggs.parse_fallback && total > 0
+      ? (aggs.parse_fallback.doc_count ?? 0) / total
+      : aggs.parse_fallback
+      ? 0
+      : null;
 
   const endpointsCard = aggs.endpoints?.value;
-  const endpointsFromHostName = endpointsCard === undefined && aggs.endpoints_hostname?.value !== undefined;
+  const endpointsFromHostName =
+    endpointsCard === undefined && aggs.endpoints_hostname?.value !== undefined;
 
   const kpis: OverviewKpis = {
     eventsInWindow: total,
@@ -358,27 +400,27 @@ export function toOverviewViewModel(
     };
   });
 
-  const recentEvents: RecentEvent[] = ((aggs.recent_events?.hits?.hits ?? []) as Array<{ _source: Record<string, any> }>).map(
-    (hit) => {
-      const s = hit._source ?? {};
-      const cat = flatSource(s, 'event.category');
-      return {
-        timestamp: (flatSource(s, '@timestamp') as string) ?? null,
-        sourceIp: (flatSource(s, 'source.ip') as string) ?? null,
-        sourceProgram: (flatSource(s, 'observer.source_program') as string) ?? null,
-        endpoint: (flatSource(s, 'observer.source_host') as string) ?? null,
-        category: Array.isArray(cat) ? cat.join(', ') : ((cat as string) ?? null),
-        kind: (flatSource(s, 'event.kind') as string) ?? null,
-        outcome: (flatSource(s, 'event.outcome') as string) ?? null,
-        severity: (flatSource(s, 'event.severity') as number) ?? null,
-        status: (flatSource(s, 'http.response.status_code') as number) ?? null,
-        path: (flatSource(s, 'url.path') as string) ?? null,
-        user: (flatSource(s, 'user.name') as string) ?? null,
-        ruleName: (flatSource(s, 'rule.name') as string) ?? null,
-        country: (flatSource(s, 'source.geo.country_name') as string) ?? null,
-      };
-    }
-  );
+  const recentEvents: RecentEvent[] = ((aggs.recent_events?.hits?.hits ?? []) as Array<{
+    _source: Record<string, any>;
+  }>).map((hit) => {
+    const s = hit._source ?? {};
+    const cat = flatSource(s, 'event.category');
+    return {
+      timestamp: (flatSource(s, '@timestamp') as string) ?? null,
+      sourceIp: (flatSource(s, 'source.ip') as string) ?? null,
+      sourceProgram: (flatSource(s, 'observer.source_program') as string) ?? null,
+      endpoint: (flatSource(s, 'observer.source_host') as string) ?? null,
+      category: Array.isArray(cat) ? cat.join(', ') : (cat as string) ?? null,
+      kind: (flatSource(s, 'event.kind') as string) ?? null,
+      outcome: (flatSource(s, 'event.outcome') as string) ?? null,
+      severity: (flatSource(s, 'event.severity') as number) ?? null,
+      status: (flatSource(s, 'http.response.status_code') as number) ?? null,
+      path: (flatSource(s, 'url.path') as string) ?? null,
+      user: (flatSource(s, 'user.name') as string) ?? null,
+      ruleName: (flatSource(s, 'rule.name') as string) ?? null,
+      country: (flatSource(s, 'source.geo.country_name') as string) ?? null,
+    };
+  });
 
   return {
     kpis,
@@ -408,7 +450,12 @@ export function toOverviewViewModel(
 export function mapInventory(
   body: any,
   nowMs: number
-): { newEndpoints: AssetRow[]; newSources: AssetRow[]; silentSources: AssetRow[]; silentEndpoints: AssetRow[] } {
+): {
+  newEndpoints: AssetRow[];
+  newSources: AssetRow[];
+  silentSources: AssetRow[];
+  silentEndpoints: AssetRow[];
+} {
   const aggs = body?.aggregations ?? {};
   const H = 3600 * 1000;
   const NEW_MS = 24 * H;
@@ -450,9 +497,17 @@ export function mapInventory(
     r.lastSeen != null && Date.parse(r.lastSeen) < nowMs - silentThreshMs(r) && !isNew(r);
 
   return {
-    newSources: sources.filter(isNew).sort((a, b) => Date.parse(b.firstSeen!) - Date.parse(a.firstSeen!)),
-    newEndpoints: hosts.filter(isNew).sort((a, b) => Date.parse(b.firstSeen!) - Date.parse(a.firstSeen!)),
-    silentSources: sources.filter(isSilent).sort((a, b) => Date.parse(a.lastSeen!) - Date.parse(b.lastSeen!)),
-    silentEndpoints: hosts.filter((r) => r.lastSeen != null && Date.parse(r.lastSeen) < nowMs - 6 * H && !isNew(r)),
+    newSources: sources
+      .filter(isNew)
+      .sort((a, b) => Date.parse(b.firstSeen!) - Date.parse(a.firstSeen!)),
+    newEndpoints: hosts
+      .filter(isNew)
+      .sort((a, b) => Date.parse(b.firstSeen!) - Date.parse(a.firstSeen!)),
+    silentSources: sources
+      .filter(isSilent)
+      .sort((a, b) => Date.parse(a.lastSeen!) - Date.parse(b.lastSeen!)),
+    silentEndpoints: hosts.filter(
+      (r) => r.lastSeen != null && Date.parse(r.lastSeen) < nowMs - 6 * H && !isNew(r)
+    ),
   };
 }

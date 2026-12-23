@@ -13,8 +13,6 @@ import {
   sigmaExportUnavailableReason,
 } from './export';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const statelessRule = () => ({
   name: 'Admin probe',
   severity: 'high',

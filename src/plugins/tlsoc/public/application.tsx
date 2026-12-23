@@ -26,10 +26,7 @@ export const renderApp = ({ element }: AppMountParameters, props: ComingSoonProp
 };
 
 /** Mounts the "Overview" section: the agentless-pipeline onboarding state + live SOC posture dashboard. */
-export const renderOverviewApp = (
-  { element }: AppMountParameters,
-  deps: { core: CoreStart }
-) => {
+export const renderOverviewApp = ({ element }: AppMountParameters, deps: { core: CoreStart }) => {
   const root = createRoot(element);
   root.render(<OverviewApp core={deps.core} />);
 

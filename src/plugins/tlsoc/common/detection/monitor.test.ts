@@ -75,8 +75,9 @@ describe('compileToDocLevelMonitor — monitor envelope', () => {
   });
   it('maps severity → trigger severity (1 = critical … 4 = low)', () => {
     const sev = (s: Severity) =>
-      compileToDocLevelMonitor(ruleWith({ field: 'a', operator: 'equals', value: 'b' }, { severity: s }))
-        .triggers[0].document_level_trigger.severity;
+      compileToDocLevelMonitor(
+        ruleWith({ field: 'a', operator: 'equals', value: 'b' }, { severity: s })
+      ).triggers[0].document_level_trigger.severity;
     expect(sev('critical')).toBe('1');
     expect(sev('high')).toBe('2');
     expect(sev('medium')).toBe('3');
@@ -96,7 +97,9 @@ describe('compileToDocLevelMonitor — configurable run-every schedule (WS-20)',
   });
 
   it('runEvery absent → legacy default of 1 MINUTE', () => {
-    const m = compileToDocLevelMonitor(ruleWith({ field: 'event.module', operator: 'equals', value: 'ssh' }));
+    const m = compileToDocLevelMonitor(
+      ruleWith({ field: 'event.module', operator: 'equals', value: 'ssh' })
+    );
     expect(m.schedule).toEqual({ period: { interval: 1, unit: 'MINUTES' } });
   });
 

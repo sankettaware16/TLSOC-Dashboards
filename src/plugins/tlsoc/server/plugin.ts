@@ -48,7 +48,10 @@ export class TlsocServerPlugin {
     this.logger = initializerContext.logger.get();
   }
 
-  public async setup(core: CoreSetup<TlsocServerPluginStartDeps>, plugins: TlsocServerPluginSetupDeps = {}) {
+  public async setup(
+    core: CoreSetup<TlsocServerPluginStartDeps>,
+    plugins: TlsocServerPluginSetupDeps = {}
+  ) {
     this.logger.debug('tlsoc: server setup');
     core.savedObjects.registerType(detectionRuleSavedObjectType);
     core.savedObjects.registerType(caseSavedObjectType);

@@ -3,7 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { classifySource, foldProgramsToTypes, SOURCE_TYPES, TYPE_QUERY_STRING } from './source_types';
+import {
+  classifySource,
+  foldProgramsToTypes,
+  SOURCE_TYPES,
+  TYPE_QUERY_STRING,
+} from './source_types';
 
 describe('classifySource', () => {
   it('classifies the real TLSOC demo programs correctly', () => {

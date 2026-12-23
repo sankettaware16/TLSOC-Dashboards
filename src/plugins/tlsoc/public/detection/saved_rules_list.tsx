@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   EuiBadge,
@@ -553,28 +551,46 @@ export function SavedRulesList({
         <EuiFlexGroup alignItems="center" gutterSize="s" responsive={false} wrap>
           <EuiFlexItem grow={false}>
             <EuiText size="s">
-              <strong>
-                {selection.length} selected{' '}
-              </strong>
+              <strong>{selection.length} selected </strong>
             </EuiText>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="s" iconType="play" isDisabled={bulkBusy} onClick={() => bulkToggle(true)}>
+            <EuiButtonEmpty
+              size="s"
+              iconType="play"
+              isDisabled={bulkBusy}
+              onClick={() => bulkToggle(true)}
+            >
               Enable
             </EuiButtonEmpty>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="s" iconType="pause" isDisabled={bulkBusy} onClick={() => bulkToggle(false)}>
+            <EuiButtonEmpty
+              size="s"
+              iconType="pause"
+              isDisabled={bulkBusy}
+              onClick={() => bulkToggle(false)}
+            >
               Disable
             </EuiButtonEmpty>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="s" iconType="tag" isDisabled={bulkBusy} onClick={() => setShowTagModal(true)}>
+            <EuiButtonEmpty
+              size="s"
+              iconType="tag"
+              isDisabled={bulkBusy}
+              onClick={() => setShowTagModal(true)}
+            >
               Add tags
             </EuiButtonEmpty>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiButtonEmpty size="s" iconType="exportAction" isDisabled={bulkBusy} onClick={exportSelected}>
+            <EuiButtonEmpty
+              size="s"
+              iconType="exportAction"
+              isDisabled={bulkBusy}
+              onClick={exportSelected}
+            >
               Export selected
             </EuiButtonEmpty>
           </EuiFlexItem>
@@ -732,8 +748,8 @@ export function SavedRulesList({
           isLoading={deleting}
         >
           <p>
-            This permanently removes the detection and its OpenSearch Alerting monitor. This cannot be
-            undone.
+            This permanently removes the detection and its OpenSearch Alerting monitor. This cannot
+            be undone.
           </p>
         </EuiConfirmModal>
       ) : null}
@@ -744,7 +760,9 @@ export function SavedRulesList({
           onCancel={() => setConfirmBulkDelete(false)}
           onConfirm={bulkDelete}
           cancelButtonText="Cancel"
-          confirmButtonText={`Delete ${selection.length} detection${selection.length === 1 ? '' : 's'}`}
+          confirmButtonText={`Delete ${selection.length} detection${
+            selection.length === 1 ? '' : 's'
+          }`}
           buttonColor="danger"
           isLoading={bulkBusy}
         >
@@ -774,7 +792,12 @@ export function SavedRulesList({
                 onCreateOption={(value: string) => {
                   const tag = value.trim();
                   if (tag === '') return;
-                  setTagOptions((prev) => mergeTags(prev.map((o) => o.label), [tag]).map((label) => ({ label })));
+                  setTagOptions((prev) =>
+                    mergeTags(
+                      prev.map((o) => o.label),
+                      [tag]
+                    ).map((label) => ({ label }))
+                  );
                 }}
                 onChange={(opts: Array<{ label: string }>) => setTagOptions([...opts])}
               />
@@ -782,7 +805,12 @@ export function SavedRulesList({
           </EuiModalBody>
           <EuiModalFooter>
             <EuiButtonEmpty onClick={() => setShowTagModal(false)}>Cancel</EuiButtonEmpty>
-            <EuiButton fill isDisabled={tagOptions.length === 0 || bulkBusy} isLoading={bulkBusy} onClick={bulkAddTags}>
+            <EuiButton
+              fill
+              isDisabled={tagOptions.length === 0 || bulkBusy}
+              isLoading={bulkBusy}
+              onClick={bulkAddTags}
+            >
               Add tags
             </EuiButton>
           </EuiModalFooter>

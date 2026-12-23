@@ -4,7 +4,15 @@
  */
 
 import React from 'react';
-import { EuiPanel, EuiTitle, EuiText, EuiSpacer, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner } from '@elastic/eui';
+import {
+  EuiPanel,
+  EuiTitle,
+  EuiText,
+  EuiSpacer,
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiLoadingSpinner,
+} from '@elastic/eui';
 
 /**
  * PROB-2 WORKSPACE-FLOW fix: a brief branded interstitial shown while the Overview page's

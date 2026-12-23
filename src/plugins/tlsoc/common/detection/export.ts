@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * TLSOC-native detection-rule export/import envelope (v1.2.3 D8).
  *

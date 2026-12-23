@@ -76,7 +76,8 @@ describe('buildSigmaRule — per-operator selection blocks', () => {
   });
   it('matches_regex keeps the raw pattern (no slash escaping in Sigma)', () => {
     expect(
-      detectionOf({ field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' }).sel0
+      detectionOf({ field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' })
+        .sel0
     ).toEqual({ 'url.original|re': '(?i)etc/passwd' });
   });
 });
@@ -178,7 +179,11 @@ describe('buildSigmaRule — MITRE threat → tags, falsePositives → falseposi
             {
               framework: 'MITRE ATT&CK',
               technique: [
-                { id: 'T1059', name: 'Command and Scripting Interpreter', reference: 'https://attack.mitre.org/techniques/T1059/' },
+                {
+                  id: 'T1059',
+                  name: 'Command and Scripting Interpreter',
+                  reference: 'https://attack.mitre.org/techniques/T1059/',
+                },
               ],
             },
           ],
@@ -235,9 +240,9 @@ describe('assertValidRule — guards (via compile)', () => {
     ).toThrow(/at least one condition/);
   });
   it('throws when a value operator has no value', () => {
-    expect(() =>
-      buildSigmaRule(ruleWith({ field: 'a', operator: 'equals' } as Condition))
-    ).toThrow(/requires a value/);
+    expect(() => buildSigmaRule(ruleWith({ field: 'a', operator: 'equals' } as Condition))).toThrow(
+      /requires a value/
+    );
   });
   it('throws when a list operator has an empty values list', () => {
     expect(() =>

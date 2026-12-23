@@ -195,8 +195,8 @@ export function PplEditor(props: PplEditorProps) {
                 <li>
                   Metrics: <EuiCode>count()</EuiCode>, <EuiCode>count(field)</EuiCode>,{' '}
                   <EuiCode>dc(field)</EuiCode> (approximate — HyperLogLog),{' '}
-                  <EuiCode>sum/avg/min/max(field)</EuiCode>. Name metrics with{' '}
-                  <EuiCode>as</EuiCode> to use them in the threshold.
+                  <EuiCode>sum/avg/min/max(field)</EuiCode>. Name metrics with <EuiCode>as</EuiCode>{' '}
+                  to use them in the threshold.
                 </li>
                 <li>
                   No <EuiCode>sort</EuiCode>/<EuiCode>head</EuiCode>/<EuiCode>eval</EuiCode>/

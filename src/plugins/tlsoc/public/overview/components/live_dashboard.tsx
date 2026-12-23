@@ -36,8 +36,10 @@ export const LiveDashboard: React.FC<LiveDashboardProps> = ({ vm, darkMode, nowM
           <EuiText size="s">
             <p>
               This window is quiet, but your onboarded sources have data.
-              {vm.latestEventAllTime ? ` The most recent event was ${timeAgo(vm.latestEventAllTime, nowMs)}.` : ''} Widen the
-              range to see it.
+              {vm.latestEventAllTime
+                ? ` The most recent event was ${timeAgo(vm.latestEventAllTime, nowMs)}.`
+                : ''}{' '}
+              Widen the range to see it.
             </p>
           </EuiText>
           <EuiSpacer size="s" />

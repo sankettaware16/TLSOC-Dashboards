@@ -87,9 +87,7 @@ export function ExceptionsSection({ entries, onChange, fields, hasDataView }: Ex
                   placeholder="Select a field"
                   options={fieldOptions}
                   selectedOptions={entry.field ? [{ label: entry.field }] : []}
-                  onChange={(selected) =>
-                    update(i, { ...entry, field: selected[0]?.label ?? '' })
-                  }
+                  onChange={(selected) => update(i, { ...entry, field: selected[0]?.label ?? '' })}
                   onCreateOption={(val) => update(i, { ...entry, field: val.trim() })}
                   isClearable={false}
                 />
@@ -109,7 +107,9 @@ export function ExceptionsSection({ entries, onChange, fields, hasDataView }: Ex
                 <EuiComboBox
                   noSuggestions
                   placeholder={
-                    entry.op === 'cidr' ? 'e.g. 10.0.0.0/8 — press Enter' : 'Type a value, press Enter'
+                    entry.op === 'cidr'
+                      ? 'e.g. 10.0.0.0/8 — press Enter'
+                      : 'Type a value, press Enter'
                   }
                   selectedOptions={entry.values.map((v) => ({ label: v }))}
                   onCreateOption={(v) => {
@@ -146,9 +146,8 @@ export function ExceptionsSection({ entries, onChange, fields, hasDataView }: Ex
       {entries.length >= MAX_EXCEPTION_ENTRIES ? (
         <EuiText size="xs" color="warning">
           <p>
-            {MAX_EXCEPTION_ENTRIES} exceptions is the cap — consolidate values into one
-            &quot;is one of&quot; entry, or use an indicator-match value list for large exclusion
-            sets.
+            {MAX_EXCEPTION_ENTRIES} exceptions is the cap — consolidate values into one &quot;is one
+            of&quot; entry, or use an indicator-match value list for large exclusion sets.
           </p>
         </EuiText>
       ) : null}
@@ -194,12 +193,12 @@ export function SuppressionSection({
         <EuiSpacer size="xs" />
         <EuiText size="s" color="subdued" data-test-subj="tlsocSuppressionInherent">
           <p>
-            Suppression is built in for this rule type: alerts are deduplicated per group key —
-            one alert per group stays active while the condition keeps firing and resolves itself
-            when it stops. There are no extra knobs: fixed-duration suppression and suppress-by
-            fields different from the group-by are not expressible on the OpenSearch Alerting
-            engine, and TLSOC does not fake them. Events missing a group-by field are silently
-            excluded from counting.
+            Suppression is built in for this rule type: alerts are deduplicated per group key — one
+            alert per group stays active while the condition keeps firing and resolves itself when
+            it stops. There are no extra knobs: fixed-duration suppression and suppress-by fields
+            different from the group-by are not expressible on the OpenSearch Alerting engine, and
+            TLSOC does not fake them. Events missing a group-by field are silently excluded from
+            counting.
           </p>
         </EuiText>
       </>
@@ -233,10 +232,10 @@ export function SuppressionSection({
             title="Suppression changes what the alert carries"
           >
             <p>
-              With suppression on, this rule compiles to a grouped (bucket-level) monitor: one
-              alert per group per window, deduplicated by the engine while the group keeps
-              matching. The alert loses per-doc findings/related docs — it carries the group keys
-              instead. Events missing a suppression field are silently excluded from counting.
+              With suppression on, this rule compiles to a grouped (bucket-level) monitor: one alert
+              per group per window, deduplicated by the engine while the group keeps matching. The
+              alert loses per-doc findings/related docs — it carries the group keys instead. Events
+              missing a suppression field are silently excluded from counting.
             </p>
           </EuiCallOut>
           <EuiSpacer size="s" />
@@ -248,9 +247,7 @@ export function SuppressionSection({
               placeholder={hasDataView ? 'Select field(s)' : 'Select a data view first'}
               options={groupByOptions}
               selectedOptions={groupBy.map((f) => ({ label: f }))}
-              onChange={(opts) =>
-                onChange({ groupBy: opts.map((o) => o.label), window })
-              }
+              onChange={(opts) => onChange({ groupBy: opts.map((o) => o.label), window })}
               isDisabled={!hasDataView}
               data-test-subj="tlsocSuppressionGroupBy"
             />

@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * One categorical color per SIEM source type, shared by the source-type donut, the
  * events-over-time stack, and any type-keyed legend — so a type is the same color everywhere.
@@ -10,7 +15,7 @@
 import { euiThemeVars } from '@osd/ui-shared-deps/theme';
 import { SourceType } from '../../common/overview/source_types';
 
-const V = euiThemeVars as unknown as Record<string, string>;
+const V = (euiThemeVars as unknown) as Record<string, string>;
 
 // OUI ships euiColorVis0..euiColorVis9 (theme-aware). Map the 12 types across them.
 export const TYPE_COLOR: Record<SourceType, string> = {
@@ -29,5 +34,5 @@ export const TYPE_COLOR: Record<SourceType, string> = {
 };
 
 export function typeColor(type: string): string {
-  return TYPE_COLOR[type as SourceType] ?? (V.euiColorMediumShade ?? '#98A2B3');
+  return TYPE_COLOR[type as SourceType] ?? V.euiColorMediumShade ?? '#98A2B3';
 }

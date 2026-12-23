@@ -4,7 +4,15 @@
  */
 
 import React from 'react';
-import { EuiPanel, EuiTitle, EuiSpacer, EuiText, EuiHealth, EuiBasicTable, EuiBasicTableColumn } from '@elastic/eui';
+import {
+  EuiPanel,
+  EuiTitle,
+  EuiSpacer,
+  EuiText,
+  EuiHealth,
+  EuiBasicTable,
+  EuiBasicTableColumn,
+} from '@elastic/eui';
 import { SourceTypeBucket } from '../../../common/overview/types';
 import { compactNumber } from '../format';
 import { typeColor } from '../type_colors';
@@ -18,7 +26,10 @@ interface SourceTypeBreakdownProps {
  * Source-type mix — the panel that proves this is a real multi-source SIEM, not one web log.
  * A stacked proportion bar + a ranked table (events / % / sources / endpoints per type).
  */
-export const SourceTypeBreakdown: React.FC<SourceTypeBreakdownProps> = ({ sourceTypes, onSelectType }) => {
+export const SourceTypeBreakdown: React.FC<SourceTypeBreakdownProps> = ({
+  sourceTypes,
+  onSelectType,
+}) => {
   const total = sourceTypes.reduce((s, t) => s + t.events, 0);
 
   const columns: Array<EuiBasicTableColumn<SourceTypeBucket>> = [
@@ -38,12 +49,25 @@ export const SourceTypeBreakdown: React.FC<SourceTypeBreakdownProps> = ({ source
       align: 'right',
       render: (v: number) => (
         <EuiText size="xs">
-          <strong>{compactNumber(v)}</strong> <span style={{ opacity: 0.6 }}>{total ? `${Math.round((v / total) * 100)}%` : ''}</span>
+          <strong>{compactNumber(v)}</strong>{' '}
+          <span style={{ opacity: 0.6 }}>{total ? `${Math.round((v / total) * 100)}%` : ''}</span>
         </EuiText>
       ),
     },
-    { field: 'sources', name: 'Sources', width: '80px', align: 'right', render: (v: number) => <EuiText size="xs">{v}</EuiText> },
-    { field: 'endpoints', name: 'Hosts', width: '70px', align: 'right', render: (v: number) => <EuiText size="xs">{v}</EuiText> },
+    {
+      field: 'sources',
+      name: 'Sources',
+      width: '80px',
+      align: 'right',
+      render: (v: number) => <EuiText size="xs">{v}</EuiText>,
+    },
+    {
+      field: 'endpoints',
+      name: 'Hosts',
+      width: '70px',
+      align: 'right',
+      render: (v: number) => <EuiText size="xs">{v}</EuiText>,
+    },
   ];
 
   return (
@@ -64,7 +88,10 @@ export const SourceTypeBreakdown: React.FC<SourceTypeBreakdownProps> = ({ source
               <div
                 key={t.type}
                 title={`${t.label}: ${t.events} (${Math.round((t.events / total) * 100)}%)`}
-                style={{ width: `${(t.events / total) * 100}%`, backgroundColor: typeColor(t.type) }}
+                style={{
+                  width: `${(t.events / total) * 100}%`,
+                  backgroundColor: typeColor(t.type),
+                }}
               />
             ))}
           </div>
@@ -74,7 +101,9 @@ export const SourceTypeBreakdown: React.FC<SourceTypeBreakdownProps> = ({ source
             columns={columns}
             tableLayout="fixed"
             rowProps={(row: SourceTypeBucket) =>
-              onSelectType ? { onClick: () => onSelectType(row.type), style: { cursor: 'pointer' } } : {}
+              onSelectType
+                ? { onClick: () => onSelectType(row.type), style: { cursor: 'pointer' } }
+                : {}
             }
           />
         </>

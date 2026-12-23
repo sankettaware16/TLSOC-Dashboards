@@ -27,7 +27,11 @@ const makeData = () => {
 describe('createHistogramConfigs', () => {
   it('builds agg configs when the time field exists on the index pattern', () => {
     const { data, createAggConfigs, showError } = makeData();
-    const result = createHistogramConfigs(makeIndexPattern('@timestamp', ['@timestamp']), 'auto', data);
+    const result = createHistogramConfigs(
+      makeIndexPattern('@timestamp', ['@timestamp']),
+      'auto',
+      data
+    );
 
     expect(result).toEqual({ aggs: [] });
     expect(createAggConfigs).toHaveBeenCalledTimes(1);
@@ -38,7 +42,11 @@ describe('createHistogramConfigs', () => {
     // TLSOC: the sticky 5-minute "Could not locate that index-pattern-field" toast — a data
     // view whose stored fields lack its own time field must not route through showError.
     const { data, createAggConfigs, showError } = makeData();
-    const result = createHistogramConfigs(makeIndexPattern('@timestamp', ['other-field']), 'auto', data);
+    const result = createHistogramConfigs(
+      makeIndexPattern('@timestamp', ['other-field']),
+      'auto',
+      data
+    );
 
     expect(result).toBeUndefined();
     expect(createAggConfigs).not.toHaveBeenCalled();
@@ -47,7 +55,11 @@ describe('createHistogramConfigs', () => {
 
   it('skips quietly when the index pattern has no timeFieldName at all', () => {
     const { data, createAggConfigs, showError } = makeData();
-    const result = createHistogramConfigs(makeIndexPattern(undefined, ['@timestamp']), 'auto', data);
+    const result = createHistogramConfigs(
+      makeIndexPattern(undefined, ['@timestamp']),
+      'auto',
+      data
+    );
 
     expect(result).toBeUndefined();
     expect(createAggConfigs).not.toHaveBeenCalled();
@@ -59,7 +71,11 @@ describe('createHistogramConfigs', () => {
     createAggConfigs.mockImplementation(() => {
       throw new Error('boom');
     });
-    const result = createHistogramConfigs(makeIndexPattern('@timestamp', ['@timestamp']), 'auto', data);
+    const result = createHistogramConfigs(
+      makeIndexPattern('@timestamp', ['@timestamp']),
+      'auto',
+      data
+    );
 
     expect(result).toBeUndefined();
     expect(showError).toHaveBeenCalledTimes(1);

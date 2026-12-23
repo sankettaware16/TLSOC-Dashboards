@@ -135,17 +135,15 @@ describe('conditionToLucene — per operator', () => {
     expect(single({ field: 'http.response.status_code', operator: 'gte', value: 500 })).toBe(
       'http.response.status_code:>=500'
     );
-    expect(single({ field: 'event.severity', operator: 'lt', value: 3 })).toBe(
-      'event.severity:<3'
-    );
+    expect(single({ field: 'event.severity', operator: 'lt', value: 3 })).toBe('event.severity:<3');
     expect(single({ field: 'event.severity', operator: 'lte', value: 3 })).toBe(
       'event.severity:<=3'
     );
   });
   it('matches_regex escapes the slash so the value sits inside /…/', () => {
-    expect(single({ field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' })).toBe(
-      'url.original:/(?i)etc\\/passwd/'
-    );
+    expect(
+      single({ field: 'url.original', operator: 'matches_regex', value: '(?i)etc/passwd' })
+    ).toBe('url.original:/(?i)etc\\/passwd/');
   });
 });
 

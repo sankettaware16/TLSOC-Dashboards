@@ -4,7 +4,16 @@
  */
 
 import React from 'react';
-import { EuiPanel, EuiTitle, EuiSpacer, EuiText, EuiFlexGroup, EuiFlexItem, EuiBadge, EuiIcon } from '@elastic/eui';
+import {
+  EuiPanel,
+  EuiTitle,
+  EuiSpacer,
+  EuiText,
+  EuiFlexGroup,
+  EuiFlexItem,
+  EuiBadge,
+  EuiIcon,
+} from '@elastic/eui';
 import { euiThemeVars } from '@osd/ui-shared-deps/theme';
 import { AssetRow } from '../../../common/overview/types';
 import { SOURCE_TYPE_LABELS, SourceType } from '../../../common/overview/source_types';
@@ -29,7 +38,12 @@ const AssetList: React.FC<{
   nowMs: number;
 }> = ({ title, accent, icon, rows, timeField, timeLabel, emptyText, nowMs }) => {
   return (
-    <EuiPanel hasBorder hasShadow={false} paddingSize="m" style={{ height: '100%', borderLeft: `3px solid ${accent}` }}>
+    <EuiPanel
+      hasBorder
+      hasShadow={false}
+      paddingSize="m"
+      style={{ height: '100%', borderLeft: `3px solid ${accent}` }}
+    >
       <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
         <EuiFlexItem grow={false}>
           <EuiIcon type={icon} color={accent} />
@@ -49,10 +63,20 @@ const AssetList: React.FC<{
         </EuiText>
       ) : (
         rows.slice(0, 8).map(({ row, kind }) => (
-          <EuiFlexGroup key={`${kind}:${row.name}`} gutterSize="s" alignItems="center" responsive={false} style={{ marginBottom: 4 }}>
+          <EuiFlexGroup
+            key={`${kind}:${row.name}`}
+            gutterSize="s"
+            alignItems="center"
+            responsive={false}
+            style={{ marginBottom: 4 }}
+          >
             <EuiFlexItem grow={false}>
               <EuiBadge color={kind === 'endpoint' ? 'default' : 'hollow'}>
-                {kind === 'endpoint' ? 'host' : row.type ? SOURCE_TYPE_LABELS[row.type as SourceType] ?? row.type : 'source'}
+                {kind === 'endpoint'
+                  ? 'host'
+                  : row.type
+                  ? SOURCE_TYPE_LABELS[row.type as SourceType] ?? row.type
+                  : 'source'}
               </EuiBadge>
             </EuiFlexItem>
             <EuiFlexItem>

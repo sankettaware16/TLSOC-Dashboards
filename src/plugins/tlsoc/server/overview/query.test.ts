@@ -16,9 +16,8 @@ import {
   STRING_DIMENSIONS,
 } from './query';
 
-type Dims = Record<(typeof STRING_DIMENSIONS)[number], string | null>;
-const allNull = (): Dims =>
-  Object.fromEntries(STRING_DIMENSIONS.map((d) => [d, null])) as Dims;
+type Dims = Record<typeof STRING_DIMENSIONS[number], string | null>;
+const allNull = (): Dims => Object.fromEntries(STRING_DIMENSIONS.map((d) => [d, null])) as Dims;
 
 describe('windowToDuration', () => {
   it('maps presets and defaults unknown to 24h', () => {
@@ -30,12 +29,20 @@ describe('windowToDuration', () => {
 
 describe('resolveKeywordField / resolveDimensions / fieldPresent', () => {
   it('prefers a bare keyword, then .keyword, else null', () => {
-    expect(resolveKeywordField({ fields: { 'observer.org': { keyword: { aggregatable: true } } } }, 'observer.org')).toBe(
-      'observer.org'
-    );
     expect(
       resolveKeywordField(
-        { fields: { 'observer.org': { text: { aggregatable: false } }, 'observer.org.keyword': { keyword: { aggregatable: true } } } },
+        { fields: { 'observer.org': { keyword: { aggregatable: true } } } },
+        'observer.org'
+      )
+    ).toBe('observer.org');
+    expect(
+      resolveKeywordField(
+        {
+          fields: {
+            'observer.org': { text: { aggregatable: false } },
+            'observer.org.keyword': { keyword: { aggregatable: true } },
+          },
+        },
         'observer.org'
       )
     ).toBe('observer.org.keyword');
@@ -43,12 +50,19 @@ describe('resolveKeywordField / resolveDimensions / fieldPresent', () => {
   });
 
   it('fieldPresent detects a non-string presence field', () => {
-    expect(fieldPresent({ fields: { 'event.ingested': { date: { aggregatable: true } } } }, 'event.ingested')).toBe(true);
+    expect(
+      fieldPresent(
+        { fields: { 'event.ingested': { date: { aggregatable: true } } } },
+        'event.ingested'
+      )
+    ).toBe(true);
     expect(fieldPresent({ fields: {} }, 'event.ingested')).toBe(false);
   });
 
   it('resolveDimensions covers every declared dimension', () => {
-    const dims = resolveDimensions({ fields: { 'observer.dept.keyword': { keyword: { aggregatable: true } } } });
+    const dims = resolveDimensions({
+      fields: { 'observer.dept.keyword': { keyword: { aggregatable: true } } },
+    });
     expect(dims['observer.dept']).toBe('observer.dept.keyword');
     STRING_DIMENSIONS.forEach((d) => expect(d in dims).toBe(true));
   });
@@ -56,7 +70,11 @@ describe('resolveKeywordField / resolveDimensions / fieldPresent', () => {
 
 describe('buildFilterClauses', () => {
   it('emits terms clauses only for resolved dims with values', () => {
-    const dims = { ...allNull(), 'observer.org': 'observer.org', 'observer.dept': 'observer.dept.keyword' };
+    const dims = {
+      ...allNull(),
+      'observer.org': 'observer.org',
+      'observer.dept': 'observer.dept.keyword',
+    };
     const clauses = buildFilterClauses({ org: ['iitb'], dept: ['cse', 'ee'], env: ['prod'] }, dims);
     expect(clauses).toContainEqual({ terms: { 'observer.org': ['iitb'] } });
     expect(clauses).toContainEqual({ terms: { 'observer.dept.keyword': ['cse', 'ee'] } });
@@ -69,14 +87,20 @@ describe('buildOverviewAggs', () => {
   const win = windowToDuration('24h');
 
   it('gates optional aggs on resolved dims and includes field-agnostic ones', () => {
-    const dims = { ...allNull(), 'observer.source_program': 'observer.source_program.keyword', 'observer.source_host': 'observer.source_host.keyword' };
+    const dims = {
+      ...allNull(),
+      'observer.source_program': 'observer.source_program.keyword',
+      'observer.source_host': 'observer.source_host.keyword',
+    };
     const body = buildOverviewAggs(win, dims, false, []) as any;
     expect(body.size).toBe(0);
     expect(body.aggs.top_source_ips.terms.field).toBe('source.ip');
     expect(body.aggs.log_sources.cardinality.field).toBe('observer.source_program.keyword');
     expect(body.aggs.endpoints.cardinality.field).toBe('observer.source_host.keyword');
     expect(body.aggs.programs.terms.field).toBe('observer.source_program.keyword');
-    expect(body.aggs.programs.aggs.endpoints.cardinality.field).toBe('observer.source_host.keyword');
+    expect(body.aggs.programs.aggs.endpoints.cardinality.field).toBe(
+      'observer.source_host.keyword'
+    );
     // gated off
     expect(body.aggs.top_countries).toBeUndefined();
     expect(body.aggs.event_category).toBeUndefined();
@@ -91,7 +115,9 @@ describe('buildOverviewAggs', () => {
   });
 
   it('injects filter clauses into the bool.filter alongside the time range', () => {
-    const body = buildOverviewAggs(win, allNull(), false, [{ terms: { 'observer.org': ['iitb'] } }]) as any;
+    const body = buildOverviewAggs(win, allNull(), false, [
+      { terms: { 'observer.org': ['iitb'] } },
+    ]) as any;
     expect(body.query.bool.filter).toContainEqual({ terms: { 'observer.org': ['iitb'] } });
     expect(body.query.bool.filter[0].range['@timestamp'].gte).toBe('now-24h');
   });
@@ -99,7 +125,11 @@ describe('buildOverviewAggs', () => {
 
 describe('buildInventoryAggs', () => {
   it('builds per-host and per-source firstSeen/lastSeen over a 30d baseline', () => {
-    const dims = { ...allNull(), 'observer.source_host': 'observer.source_host', 'observer.source_program': 'observer.source_program' };
+    const dims = {
+      ...allNull(),
+      'observer.source_host': 'observer.source_host',
+      'observer.source_program': 'observer.source_program',
+    };
     const body = buildInventoryAggs(dims, []) as any;
     expect(body.query.bool.filter[0].range['@timestamp'].gte).toBe('now-30d');
     expect(body.aggs.hosts.terms.field).toBe('observer.source_host');
@@ -112,7 +142,15 @@ describe('toOverviewViewModel', () => {
   const fixture = {
     hits: { total: { value: 1000 } },
     aggregations: {
-      last_60m: { per_min: { buckets: [{ key: 1, doc_count: 30 }, { key: 2, doc_count: 90 }, { key: 3, doc_count: 5 }] } },
+      last_60m: {
+        per_min: {
+          buckets: [
+            { key: 1, doc_count: 30 },
+            { key: 2, doc_count: 90 },
+            { key: 3, doc_count: 5 },
+          ],
+        },
+      },
       freshness: { value_as_string: '2026-07-16T12:00:00.000Z' },
       log_sources: { value: 40 },
       endpoints: { value: 34 },
@@ -129,18 +167,54 @@ describe('toOverviewViewModel', () => {
           { key: 'suricata', doc_count: 50, endpoints: { value: 1 } },
         ],
       },
-      event_outcome: { buckets: [{ key: 'success', doc_count: 700 }, { key: 'failure', doc_count: 300 }] },
-      event_category: { buckets: [{ key: 'web', doc_count: 700 }, { key: 'authentication', doc_count: 300 }] },
-      http_status_class: { buckets: [{ key: '2xx', doc_count: 800 }, { key: '5xx', doc_count: 0 }] },
+      event_outcome: {
+        buckets: [
+          { key: 'success', doc_count: 700 },
+          { key: 'failure', doc_count: 300 },
+        ],
+      },
+      event_category: {
+        buckets: [
+          { key: 'web', doc_count: 700 },
+          { key: 'authentication', doc_count: 300 },
+        ],
+      },
+      http_status_class: {
+        buckets: [
+          { key: '2xx', doc_count: 800 },
+          { key: '5xx', doc_count: 0 },
+        ],
+      },
       top_countries: { buckets: [{ key: 'India', doc_count: 650 }] },
       top_asns: { buckets: [{ key: 'Jio', doc_count: 400 }] },
       events_over_time: {
         buckets: [
-          { key: 1000, doc_count: 100, by_source: { buckets: [{ key: 'nginx_app_moodle', doc_count: 60 }, { key: 'squid', doc_count: 40 }] } },
+          {
+            key: 1000,
+            doc_count: 100,
+            by_source: {
+              buckets: [
+                { key: 'nginx_app_moodle', doc_count: 60 },
+                { key: 'squid', doc_count: 40 },
+              ],
+            },
+          },
         ],
       },
       recent_events: {
-        hits: { hits: [{ _source: { '@timestamp': '2026-07-16T12:00:00Z', source: { ip: '1.2.3.4' }, observer: { source_program: 'suricata', source_host: 'ids-01' }, event: { category: ['network', 'intrusion_detection'], kind: 'alert', severity: 3 }, rule: { name: 'ET SCAN Nmap' } } }] },
+        hits: {
+          hits: [
+            {
+              _source: {
+                '@timestamp': '2026-07-16T12:00:00Z',
+                source: { ip: '1.2.3.4' },
+                observer: { source_program: 'suricata', source_host: 'ids-01' },
+                event: { category: ['network', 'intrusion_detection'], kind: 'alert', severity: 3 },
+                rule: { name: 'ET SCAN Nmap' },
+              },
+            },
+          ],
+        },
       },
     },
   };
@@ -164,7 +238,13 @@ describe('toOverviewViewModel', () => {
     expect(byType['web-app']).toBe(60);
     expect(byType['web-proxy']).toBe(40);
     // recent event flattened incl. array category joined
-    expect(vm.recentEvents[0]).toMatchObject({ endpoint: 'ids-01', kind: 'alert', severity: 3, ruleName: 'ET SCAN Nmap', category: 'network, intrusion_detection' });
+    expect(vm.recentEvents[0]).toMatchObject({
+      endpoint: 'ids-01',
+      kind: 'alert',
+      severity: 3,
+      ruleName: 'ET SCAN Nmap',
+      category: 'network, intrusion_detection',
+    });
     expect(vm.httpStatusClass.map((b) => b.key)).toEqual(['2xx']); // 0-count 5xx dropped
   });
 
@@ -186,15 +266,40 @@ describe('mapInventory', () => {
     aggregations: {
       hosts: {
         buckets: [
-          { key: 'proxy-01', doc_count: 5000, firstSeen: { value: hoursAgo(300) }, lastSeen: { value: hoursAgo(1) } },
-          { key: 'edr-mgr-01', doc_count: 40, firstSeen: { value: hoursAgo(18) }, lastSeen: { value: hoursAgo(1) } }, // NEW
-          { key: 'proxy-07', doc_count: 2000, firstSeen: { value: hoursAgo(300) }, lastSeen: { value: hoursAgo(96) } }, // SILENT (4d)
+          {
+            key: 'proxy-01',
+            doc_count: 5000,
+            firstSeen: { value: hoursAgo(300) },
+            lastSeen: { value: hoursAgo(1) },
+          },
+          {
+            key: 'edr-mgr-01',
+            doc_count: 40,
+            firstSeen: { value: hoursAgo(18) },
+            lastSeen: { value: hoursAgo(1) },
+          }, // NEW
+          {
+            key: 'proxy-07',
+            doc_count: 2000,
+            firstSeen: { value: hoursAgo(300) },
+            lastSeen: { value: hoursAgo(96) },
+          }, // SILENT (4d)
         ],
       },
       sources: {
         buckets: [
-          { key: 'suricata', doc_count: 100, firstSeen: { value: hoursAgo(300) }, lastSeen: { value: hoursAgo(2) } }, // silent thresh ids=1h → 2h ago = silent
-          { key: 'nginx_app_grievance', doc_count: 20, firstSeen: { value: hoursAgo(6) }, lastSeen: { value: hoursAgo(1) } }, // NEW
+          {
+            key: 'suricata',
+            doc_count: 100,
+            firstSeen: { value: hoursAgo(300) },
+            lastSeen: { value: hoursAgo(2) },
+          }, // silent thresh ids=1h → 2h ago = silent
+          {
+            key: 'nginx_app_grievance',
+            doc_count: 20,
+            firstSeen: { value: hoursAgo(6) },
+            lastSeen: { value: hoursAgo(1) },
+          }, // NEW
         ],
       },
     },

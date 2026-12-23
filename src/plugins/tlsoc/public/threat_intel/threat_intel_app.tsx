@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useCallback, useEffect, useState } from 'react';
 import {
   EuiBadge,
@@ -212,8 +210,8 @@ export function ThreatIntelApp({ core }: Props) {
               title={<h2>No value lists yet</h2>}
               body={
                 <p>
-                  Create a list of indicators, then build an “Indicator match (IOC)” detection
-                  rule on it under Detections.
+                  Create a list of indicators, then build an “Indicator match (IOC)” detection rule
+                  on it under Detections.
                 </p>
               }
               actions={

@@ -120,7 +120,13 @@ describe('describeAlertsAcknowledged (PROB-24 close-time summary)', () => {
 
 describe('buildActivity', () => {
   it('returns the exact object with all fields', () => {
-    const result = buildActivity('created', 'Created the case', 'analyst', 'id-001', '2024-01-01T00:00:00.000Z');
+    const result = buildActivity(
+      'created',
+      'Created the case',
+      'analyst',
+      'id-001',
+      '2024-01-01T00:00:00.000Z'
+    );
     expect(result).toEqual({
       id: 'id-001',
       type: 'created',
@@ -131,7 +137,13 @@ describe('buildActivity', () => {
   });
 
   it('preserves the type field correctly for each activity type', () => {
-    const types: CaseActivityType[] = ['created', 'status_changed', 'edited', 'commented', 'alerts_linked'];
+    const types: CaseActivityType[] = [
+      'created',
+      'status_changed',
+      'edited',
+      'commented',
+      'alerts_linked',
+    ];
     types.forEach((t) => {
       const result = buildActivity(t, 'summary', 'actor', 'id', 'ts');
       expect(result.type).toBe(t);

@@ -9,10 +9,7 @@ const view = (id: string, title: string): DataViewIdTitle => ({ id, title });
 
 describe('findDataViewForIndex', () => {
   it('exact match wins over subsumption', () => {
-    const views = [
-      view('all', 'fosstlsoc-logs-*'),
-      view('exact', 'fosstlsoc-logs-mailnile-*'),
-    ];
+    const views = [view('all', 'fosstlsoc-logs-*'), view('exact', 'fosstlsoc-logs-mailnile-*')];
     const match = findDataViewForIndex(views, 'fosstlsoc-logs-mailnile-*');
     expect(match?.id).toBe('exact');
   });
@@ -24,10 +21,7 @@ describe('findDataViewForIndex', () => {
   });
 
   it('specificity: fosstlsoc-logs-mailnile-* beats fosstlsoc-logs-* when both subsume', () => {
-    const views = [
-      view('all', 'fosstlsoc-logs-*'),
-      view('endpoint', 'fosstlsoc-logs-mailnile-*'),
-    ];
+    const views = [view('all', 'fosstlsoc-logs-*'), view('endpoint', 'fosstlsoc-logs-mailnile-*')];
     // Neither title equals this literal index string, so this exercises the subsumption branch —
     // both globs match it, and the longer (more specific) title must win.
     const match = findDataViewForIndex(views, 'fosstlsoc-logs-mailnile-2026.07.17');
@@ -35,10 +29,7 @@ describe('findDataViewForIndex', () => {
   });
 
   it('order independence: the more specific view still wins regardless of list order', () => {
-    const views = [
-      view('endpoint', 'fosstlsoc-logs-mailnile-*'),
-      view('all', 'fosstlsoc-logs-*'),
-    ];
+    const views = [view('endpoint', 'fosstlsoc-logs-mailnile-*'), view('all', 'fosstlsoc-logs-*')];
     const match = findDataViewForIndex(views, 'fosstlsoc-logs-mailnile-2026.07.17');
     expect(match?.id).toBe('endpoint');
   });

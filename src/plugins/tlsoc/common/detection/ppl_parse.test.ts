@@ -137,9 +137,7 @@ describe('parsePpl — accepted subset (R4 §5 positive cases)', () => {
   });
 
   it('case 3: backticked index + backticked field + "==" normalizes to "="', () => {
-    const { rule } = ok(
-      'source=`idx` | where `http.response.status_code` == 404 | stats count()'
-    );
+    const { rule } = ok('source=`idx` | where `http.response.status_code` == 404 | stats count()');
     expect(rule.indices).toEqual(['idx']);
     expect(stripWhere(rule.where)).toEqual({
       kind: 'cmp',
@@ -345,9 +343,12 @@ describe('parsePpl — accepted subset (R4 §5 positive cases)', () => {
   });
 
   it('boolean and negative-number literals', () => {
-    expect(
-      stripWhere(ok('source=x | where flag = true | stats count() by g').rule.where)
-    ).toEqual({ kind: 'cmp', field: 'flag', op: '=', value: true });
+    expect(stripWhere(ok('source=x | where flag = true | stats count() by g').rule.where)).toEqual({
+      kind: 'cmp',
+      field: 'flag',
+      op: '=',
+      value: true,
+    });
     expect(stripWhere(ok('source=x | where n = -5 | stats count() by g').rule.where)).toEqual({
       kind: 'cmp',
       field: 'n',
@@ -357,12 +358,18 @@ describe('parsePpl — accepted subset (R4 §5 positive cases)', () => {
   });
 
   it('having accepts = and != against numbers ("==" normalizes)', () => {
-    expect(
-      ok('source=x | stats count() as n by g | where n == 3').rule.having
-    ).toEqual({ kind: 'cmp', metricAlias: 'n', op: '=', value: 3 });
-    expect(
-      ok('source=x | stats count() as n by g | where n != 0').rule.having
-    ).toEqual({ kind: 'cmp', metricAlias: 'n', op: '!=', value: 0 });
+    expect(ok('source=x | stats count() as n by g | where n == 3').rule.having).toEqual({
+      kind: 'cmp',
+      metricAlias: 'n',
+      op: '=',
+      value: 3,
+    });
+    expect(ok('source=x | stats count() as n by g | where n != 0').rule.having).toEqual({
+      kind: 'cmp',
+      metricAlias: 'n',
+      op: '!=',
+      value: 0,
+    });
   });
 
   it('backtick fields with dots parse (multi-segment paths)', () => {
@@ -583,9 +590,9 @@ describe('parsePpl — rejects BY NAME (R4 §4)', () => {
     );
     expect(byErr.offset).toBe(byQ.indexOf('user_agent'));
 
-    expect(
-      fail("source=x | where f.keyword = 'v' | stats count() by g").errors[0].construct
-    ).toBe('keyword-subfield');
+    expect(fail("source=x | where f.keyword = 'v' | stats count() by g").errors[0].construct).toBe(
+      'keyword-subfield'
+    );
     expect(fail('source=x | stats dc(f.keyword) by g').errors[0].construct).toBe(
       'keyword-subfield'
     );
@@ -595,18 +602,14 @@ describe('parsePpl — rejects BY NAME (R4 §4)', () => {
   });
 
   it('comments are rejected by name', () => {
-    expect(
-      fail('source=x | where a=1 // comment | stats count()').errors[0].construct
-    ).toBe('comment');
-    expect(
-      fail('source=x /* comment */ | stats count()').errors[0].construct
-    ).toBe('comment');
+    expect(fail('source=x | where a=1 // comment | stats count()').errors[0].construct).toBe(
+      'comment'
+    );
+    expect(fail('source=x /* comment */ | stats count()').errors[0].construct).toBe('comment');
   });
 
   it('subsearches are rejected', () => {
-    expect(fail('source=x | [ search foo ] | stats count()').errors[0].construct).toBe(
-      'subsearch'
-    );
+    expect(fail('source=x | [ search foo ] | stats count()').errors[0].construct).toBe('subsearch');
   });
 
   it('empty command between pipes is rejected', () => {
@@ -769,11 +772,10 @@ describe('buildPplPreviewQuery (R4 §6 — window injection + head cap)', () => 
   });
 
   it('parenthesizing prevents or-rebinding of the injected conjunct', () => {
-    const out = buildPplPreviewQuery(
-      'source=x | where a=1 or b=2 | stats count() by g',
-      'ts',
-      { value: 7, unit: 'DAYS' }
-    );
+    const out = buildPplPreviewQuery('source=x | where a=1 or b=2 | stats count() by g', 'ts', {
+      value: 7,
+      unit: 'DAYS',
+    });
     expect(out).toContain('where (a=1 or b=2) and `ts` >= date_sub(now(), interval 7 day)');
   });
 
@@ -797,11 +799,10 @@ describe('buildPplPreviewQuery (R4 §6 — window injection + head cap)', () => 
   });
 
   it('pipes inside string literals are not treated as command separators', () => {
-    const out = buildPplPreviewQuery(
-      "source=x | where f = 'a|b' | stats count() by g",
-      'ts',
-      { value: 5, unit: 'MINUTES' }
-    );
+    const out = buildPplPreviewQuery("source=x | where f = 'a|b' | stats count() by g", 'ts', {
+      value: 5,
+      unit: 'MINUTES',
+    });
     expect(out).toBe(
       "source=x | where (f = 'a|b') and `ts` >= date_sub(now(), interval 5 minute) | " +
         'stats count() by g | head 100'

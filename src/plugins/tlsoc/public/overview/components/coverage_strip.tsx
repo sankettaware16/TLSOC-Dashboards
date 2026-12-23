@@ -40,7 +40,9 @@ const Tile: React.FC<{
       : euiThemeVars.euiTextColor;
   const inner = (
     <EuiPanel hasBorder hasShadow={false} paddingSize="m" style={{ height: '100%' }}>
-      <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.15, color: valueColor }}>{value}</div>
+      <div style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.15, color: valueColor }}>
+        {value}
+      </div>
       <EuiText size="xs" color="subdued">
         <p style={{ marginBottom: 0 }}>{label}</p>
       </EuiText>
@@ -52,7 +54,9 @@ const Tile: React.FC<{
     </EuiPanel>
   );
   return (
-    <EuiFlexItem style={{ minWidth: 150 }}>{tip ? <EuiToolTip content={tip}>{inner}</EuiToolTip> : inner}</EuiFlexItem>
+    <EuiFlexItem style={{ minWidth: 150 }}>
+      {tip ? <EuiToolTip content={tip}>{inner}</EuiToolTip> : inner}
+    </EuiFlexItem>
   );
 };
 
@@ -104,11 +108,18 @@ export const CoverageStrip: React.FC<CoverageStripProps> = ({ kpis, nowMs }) => 
           label="Ingest lag (p50 · p95)"
           value={humanizeMs(kpis.ingestLagP50Ms)}
           sub={`p95 ${humanizeMs(kpis.ingestLagP95Ms)}`}
-          color={kpis.ingestLagP95Ms !== null && kpis.ingestLagP95Ms > 10000 ? 'warning' : 'success'}
+          color={
+            kpis.ingestLagP95Ms !== null && kpis.ingestLagP95Ms > 10000 ? 'warning' : 'success'
+          }
           tip="Time from event to index (event.ingested − @timestamp)"
         />
       )}
-      <Tile label="Last event" value={fresh} color={freshColor} tip="Freshness — newest @timestamp in window" />
+      <Tile
+        label="Last event"
+        value={fresh}
+        color={freshColor}
+        tip="Freshness — newest @timestamp in window"
+      />
       {kpis.parseFallbackPct !== null && (
         <Tile
           label="Parse fallback"

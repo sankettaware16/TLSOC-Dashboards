@@ -5,7 +5,11 @@
 
 import { Subject } from 'rxjs';
 import { ACCENT_STYLE_ID, applyAccent } from './apply';
-import { ACCENT_SETTING_KEY, DEFAULT_ACCENT_DARK, DEFAULT_ACCENT_LIGHT } from '../../common/accent/palette';
+import {
+  ACCENT_SETTING_KEY,
+  DEFAULT_ACCENT_DARK,
+  DEFAULT_ACCENT_LIGHT,
+} from '../../common/accent/palette';
 
 function fakeUiSettings(initial: string) {
   const updates$ = new Subject<string>();

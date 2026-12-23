@@ -38,7 +38,6 @@ export function EnabledToggle({ core, soId, mode, enabled, onChanged }: Props) {
       });
       onChanged(next);
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       core.notifications.toasts.addDanger({
         title: `Could not ${next ? 'enable' : 'disable'} detection`,

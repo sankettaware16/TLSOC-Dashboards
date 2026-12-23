@@ -121,14 +121,13 @@ export function CoverageMatrix({ core, onSelectTechnique }: Props) {
       try {
         const [mitre, resp] = await Promise.all([
           import('../../common/mitre'),
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
           core.http.get('/api/tlsoc/detection/monitors') as Promise<any>,
         ]);
         if (cancelled) return;
         setCatalog(mitre.ATTACK_CATALOG);
         setRules(resp?.rules ?? []);
       } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const err = e as any;
         if (!cancelled) {
           setError(err?.body?.message ?? err?.message ?? 'Could not load coverage data');
@@ -173,9 +172,7 @@ export function CoverageMatrix({ core, onSelectTechnique }: Props) {
 
   const counts = foldCoverage(rules, catalog);
   const coveredTechniques = counts.size;
-  const taggedRules = rules.filter(
-    (r) => Array.isArray(r.threat) && r.threat.length > 0
-  ).length;
+  const taggedRules = rules.filter((r) => Array.isArray(r.threat) && r.threat.length > 0).length;
 
   return (
     <EuiPage paddingSize="l">
@@ -201,8 +198,8 @@ export function CoverageMatrix({ core, onSelectTechnique }: Props) {
               title="No MITRE ATT&CK tags found on the installed rules"
             >
               <p>
-                Tag rules with ATT&amp;CK techniques in the builder (or install the starter
-                pack) to light this matrix up.
+                Tag rules with ATT&amp;CK techniques in the builder (or install the starter pack) to
+                light this matrix up.
               </p>
             </EuiCallOut>
             <EuiSpacer size="m" />

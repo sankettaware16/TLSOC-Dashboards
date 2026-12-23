@@ -32,8 +32,6 @@ import {
  * caller's own credentials via asCurrentUser and changes nothing.
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /** The cluster's answer about one Lucene query: usable, or not (with the parser's own words). */
 export type LuceneValidationVerdict = { valid: true } | { valid: false; reason: string };
 

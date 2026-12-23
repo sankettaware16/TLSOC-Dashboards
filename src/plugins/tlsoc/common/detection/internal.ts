@@ -157,7 +157,9 @@ function assertValidCondition(condition: Condition, index: number, ruleName: str
   }
   if (LIST_OPERATORS.has(condition.operator)) {
     if (!Array.isArray(condition.values) || condition.values.length === 0) {
-      throw new Error(`${where}: operator "${condition.operator}" requires a non-empty values list.`);
+      throw new Error(
+        `${where}: operator "${condition.operator}" requires a non-empty values list.`
+      );
     }
   } else if (!VALUELESS_OPERATORS.has(condition.operator)) {
     if (condition.value === undefined || condition.value === null || condition.value === '') {
@@ -196,7 +198,11 @@ export function assertValidThresholdRule(rule: ThresholdRuleDefinition): void {
   if (typeof rule.index !== 'string' || rule.index.trim() === '') {
     throw new Error(`Threshold rule "${rule.name}" must specify a data view.`);
   }
-  if (!rule.filter || !Array.isArray(rule.filter.conditions) || rule.filter.conditions.length === 0) {
+  if (
+    !rule.filter ||
+    !Array.isArray(rule.filter.conditions) ||
+    rule.filter.conditions.length === 0
+  ) {
     throw new Error(`Threshold rule "${rule.name}" must have at least one filter condition.`);
   }
   rule.filter.conditions.forEach((condition, index) =>

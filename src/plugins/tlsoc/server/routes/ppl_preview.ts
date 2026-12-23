@@ -7,8 +7,6 @@ import { schema } from '@osd/config-schema';
 import { IRouter, Logger } from '../../../../core/server';
 import { buildPplPreviewQuery, parsePpl } from '../../common/detection/ppl_parse';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * POST /api/tlsoc/detection/_ppl_preview (v1.2.3 D3, research_r4.md §6) — run a PPL detection
  * query as an ADVISORY preview against `POST /_plugins/_ppl`.

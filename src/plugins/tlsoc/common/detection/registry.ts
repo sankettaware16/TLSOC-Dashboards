@@ -135,9 +135,10 @@ const pplType: RuleTypeDefinition = {
   monitorKind: 'bucket',
   validate: (rule) => assertValidPplRule(rule as PplRuleDefinition),
   compile: (rule) =>
-    (compileAggregationRule(
-      pplRuleToCompileInput(rule as PplRuleDefinition)
-    ) as unknown) as Record<string, unknown>,
+    (compileAggregationRule(pplRuleToCompileInput(rule as PplRuleDefinition)) as unknown) as Record<
+      string,
+      unknown
+    >,
 };
 
 /** v1.2.3 D5: first-seen detection — fire once per never-before-seen value of ONE field.

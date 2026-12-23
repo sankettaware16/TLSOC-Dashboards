@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { schema } from '@osd/config-schema';
 import { IRouter, Logger } from '../../../../core/server';
 import { getWorkspaceState } from '../../../../core/server/utils';
@@ -32,7 +30,9 @@ export type GetIndexPatternsServiceFactory = () => Promise<
 >;
 
 function isDuplicateIndexPatternError(err: unknown): boolean {
-  return err instanceof DuplicateIndexPatternError || (err as any)?.name === 'DuplicateIndexPatternError';
+  return (
+    err instanceof DuplicateIndexPatternError || (err as any)?.name === 'DuplicateIndexPatternError'
+  );
 }
 
 /**
@@ -90,7 +90,8 @@ export function registerDataViewsRoutes(
       },
     },
     async (context, request, response) => {
-      const perEndpoint = ((request.body as { perEndpoint?: boolean } | null) ?? {}).perEndpoint ?? false;
+      const perEndpoint =
+        ((request.body as { perEndpoint?: boolean } | null) ?? {}).perEndpoint ?? false;
 
       // Orphan guard: when workspaces are enabled, refuse to create anything for a request that
       // carries no workspace id — that is exactly how the original bug produced global orphans
@@ -99,7 +100,9 @@ export function registerDataViewsRoutes(
       if (workspaceEnabled) {
         const { requestWorkspaceId } = getWorkspaceState(request);
         if (!requestWorkspaceId) {
-          return response.ok({ body: { ensured: [], defaultIndex: null, skipped: 'no-workspace' } });
+          return response.ok({
+            body: { ensured: [], defaultIndex: null, skipped: 'no-workspace' },
+          });
         }
       }
 
@@ -109,7 +112,9 @@ export function registerDataViewsRoutes(
       try {
         indexPatternsServiceFactory = await getIndexPatternsServiceFactory();
       } catch (err: any) {
-        logger.error(`tlsoc data_views _ensure: could not resolve the index-patterns service: ${err.message}`);
+        logger.error(
+          `tlsoc data_views _ensure: could not resolve the index-patterns service: ${err.message}`
+        );
         return response.customError({
           statusCode: 500,
           body: { message: `Could not resolve the index-patterns service: ${err.message}` },
@@ -121,13 +126,19 @@ export function registerDataViewsRoutes(
 
       // Always ensure the base view — never gated on concrete indices existing yet.
       try {
-        await indexPatterns.createAndSave({ title: basePattern, timeFieldName: '@timestamp' }, false, true);
+        await indexPatterns.createAndSave(
+          { title: basePattern, timeFieldName: '@timestamp' },
+          false,
+          true
+        );
         ensured.push({ title: basePattern, created: true });
       } catch (err: any) {
         if (isDuplicateIndexPatternError(err)) {
           ensured.push({ title: basePattern, created: false });
         } else {
-          logger.warn(`tlsoc data_views _ensure: could not create data view "${basePattern}": ${err.message}`);
+          logger.warn(
+            `tlsoc data_views _ensure: could not create data view "${basePattern}": ${err.message}`
+          );
         }
       }
 
@@ -150,7 +161,9 @@ export function registerDataViewsRoutes(
           }
         }
       } catch (err: any) {
-        logger.warn(`tlsoc data_views _ensure: could not set the workspace default index: ${err.message}`);
+        logger.warn(
+          `tlsoc data_views _ensure: could not set the workspace default index: ${err.message}`
+        );
       }
 
       // Per-endpoint views (best-effort): derive slugs from concrete index names matching the base
@@ -171,7 +184,9 @@ export function registerDataViewsRoutes(
         } catch (err: any) {
           const status = err?.meta?.statusCode ?? err?.statusCode;
           if (status !== 404) {
-            logger.warn(`tlsoc data_views _ensure: cat.indices failed, treating as no indices: ${err.message}`);
+            logger.warn(
+              `tlsoc data_views _ensure: cat.indices failed, treating as no indices: ${err.message}`
+            );
           }
           indices = [];
         }
@@ -191,7 +206,9 @@ export function registerDataViewsRoutes(
             if (isDuplicateIndexPatternError(err)) {
               ensured.push({ title, created: false });
             } else {
-              logger.warn(`tlsoc data_views _ensure: could not create data view "${title}": ${err.message}`);
+              logger.warn(
+                `tlsoc data_views _ensure: could not create data view "${title}": ${err.message}`
+              );
             }
           }
         }

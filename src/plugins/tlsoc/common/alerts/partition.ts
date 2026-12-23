@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Partition raw Alerting-plugin-API alert objects against a wanted-id list (Task 5a.1d).
  *

@@ -335,7 +335,10 @@ interface ConditionExpr {
   quantifier: boolean;
 }
 
-function parseConditionExpr(raw: string, selectionNames: string[]): ConditionExpr | SigmaImportFailure {
+function parseConditionExpr(
+  raw: string,
+  selectionNames: string[]
+): ConditionExpr | SigmaImportFailure {
   if (raw.includes('(') || raw.includes(')')) {
     return reject('parentheses', 'parenthesized conditions are not supported');
   }
@@ -363,7 +366,12 @@ function parseConditionExpr(raw: string, selectionNames: string[]): ConditionExp
     if (matched.length === 0) {
       return reject('quantifier', `no selections match "${targetPart}"`);
     }
-    return { ok: true, logic, terms: matched.map((name) => ({ name, negate: false })), quantifier: true };
+    return {
+      ok: true,
+      logic,
+      terms: matched.map((name) => ({ name, negate: false })),
+      quantifier: true,
+    };
   }
 
   const tokens = raw.split(/\s+/).filter(Boolean);
@@ -392,7 +400,10 @@ function parseConditionExpr(raw: string, selectionNames: string[]): ConditionExp
       }
       if (joiner === null) joiner = j as 'and' | 'or';
       else if (joiner !== j) {
-        return reject('mixed-logic', 'mixing "and" and "or" in one condition expression is not supported');
+        return reject(
+          'mixed-logic',
+          'mixing "and" and "or" in one condition expression is not supported'
+        );
       }
       i += 1;
     }
@@ -476,7 +487,9 @@ interface DetectionParseSuccess {
   warnings: string[];
 }
 
-function parseDetectionBlock(doc: Record<string, unknown>): DetectionParseSuccess | SigmaImportFailure {
+function parseDetectionBlock(
+  doc: Record<string, unknown>
+): DetectionParseSuccess | SigmaImportFailure {
   const detection = doc.detection;
   if (!detection || typeof detection !== 'object' || Array.isArray(detection)) {
     return reject('detection', 'the rule must have a "detection" block');
@@ -579,7 +592,11 @@ function buildThreat(
       const subNum = techMatch[2];
       if (!techMap.has(techId)) {
         const catTech = findTechnique(catalog, techId);
-        techMap.set(techId, { id: techId, name: catTech ? catTech.name : techId, subtechnique: [] });
+        techMap.set(techId, {
+          id: techId,
+          name: catTech ? catTech.name : techId,
+          subtechnique: [],
+        });
         techOrder.push(techId);
       }
       if (subNum) {
@@ -627,7 +644,9 @@ function buildThreat(
     const catTech = findTechnique(catalog, techId);
     let target: EntryAccum | undefined;
     if (catTech && catTech.tactics.length > 0) {
-      target = entries.find((e) => e.shortname !== undefined && catTech.tactics.includes(e.shortname));
+      target = entries.find(
+        (e) => e.shortname !== undefined && catTech.tactics.includes(e.shortname)
+      );
     }
     if (!target) target = entries[0];
     if (!target) {
@@ -864,7 +883,11 @@ function parseStatefulDoc(
   }
 
   const groupByRaw = corr['group-by'];
-  if (!Array.isArray(groupByRaw) || groupByRaw.length === 0 || !groupByRaw.every((g) => typeof g === 'string')) {
+  if (
+    !Array.isArray(groupByRaw) ||
+    groupByRaw.length === 0 ||
+    !groupByRaw.every((g) => typeof g === 'string')
+  ) {
     return reject('group-by', 'correlation "group-by" must be a non-empty list of field names');
   }
   const groupBy = groupByRaw as string[];
@@ -889,13 +912,18 @@ function parseStatefulDoc(
 
   const condRaw = corr.condition;
   if (!condRaw || typeof condRaw !== 'object' || Array.isArray(condRaw)) {
-    return reject('threshold-operator', 'correlation "condition" must be a single operator/value mapping');
+    return reject(
+      'threshold-operator',
+      'correlation "condition" must be a single operator/value mapping'
+    );
   }
   const condKeys = Object.keys(condRaw as Record<string, unknown>);
   if (condKeys.length !== 1 || !['gt', 'gte', 'lt', 'lte'].includes(condKeys[0])) {
     return reject(
       'threshold-operator',
-      `correlation "condition" must have exactly one of gt/gte/lt/lte (got ${condKeys.join(', ') || 'none'})`
+      `correlation "condition" must have exactly one of gt/gte/lt/lte (got ${
+        condKeys.join(', ') || 'none'
+      })`
     );
   }
   const threshold: CountThreshold = {
@@ -998,7 +1026,9 @@ export function parseSigmaImport(
 
     const nameWarnings: string[] = [];
     if (targetName === undefined || otherDoc.name !== targetName) {
-      nameWarnings.push('could not match the base rule by name — used the other document positionally');
+      nameWarnings.push(
+        'could not match the base rule by name — used the other document positionally'
+      );
     }
 
     const result = parseStatefulDoc(correlationDoc, otherDoc, catalog);
@@ -1007,7 +1037,10 @@ export function parseSigmaImport(
   }
 
   if (typedDocs.length !== 1) {
-    return reject('documents', 'multiple documents are only supported for stateful correlation imports');
+    return reject(
+      'documents',
+      'multiple documents are only supported for stateful correlation imports'
+    );
   }
   return parseStatelessDoc(typedDocs[0], catalog);
 }

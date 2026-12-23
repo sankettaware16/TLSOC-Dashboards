@@ -108,9 +108,7 @@ export function SigmaImportModal({ onParsed, onClose }: Props) {
 
   /** The single native envelope ready to open, or undefined (errors / bulk array). */
   const nativeReady: NativeRuleEnvelope | undefined =
-    nativeResult?.ok && nativeResult.envelopes.length === 1
-      ? nativeResult.envelopes[0]
-      : undefined;
+    nativeResult?.ok && nativeResult.envelopes.length === 1 ? nativeResult.envelopes[0] : undefined;
 
   const openInBuilder = () => {
     if (tab === 'sigma') {
@@ -203,8 +201,8 @@ export function SigmaImportModal({ onParsed, onClose }: Props) {
               {/* v1.2.1 (tester finding): a real import failed because pasting had flattened the
                   YAML indentation/list markers — steer people to the lossless path. */}
               <p>
-                Tip: pasting from a browser or chat often mangles YAML indentation — the file
-                upload above preserves the rule exactly.
+                Tip: pasting from a browser or chat often mangles YAML indentation — the file upload
+                above preserves the rule exactly.
               </p>
             </EuiCallOut>
           </>
@@ -222,10 +220,17 @@ export function SigmaImportModal({ onParsed, onClose }: Props) {
               </p>
               <p>
                 {result.mode === 'stateful'
-                  ? `${(result.rule as { filter?: { conditions: unknown[] } }).filter?.conditions.length ?? 0} filter condition(s)`
-                  : `${(result.rule as { group?: { conditions: unknown[] } }).group?.conditions.length ?? 0} condition(s)`}
+                  ? `${
+                      (result.rule as { filter?: { conditions: unknown[] } }).filter?.conditions
+                        .length ?? 0
+                    } filter condition(s)`
+                  : `${
+                      (result.rule as { group?: { conditions: unknown[] } }).group?.conditions
+                        .length ?? 0
+                    } condition(s)`}
                 {' · '}
-                index hint: <code>{result.rule.index || '(none — choose a data view in the builder)'}</code>
+                index hint:{' '}
+                <code>{result.rule.index || '(none — choose a data view in the builder)'}</code>
               </p>
             </EuiText>
             {result.warnings.length > 0 ? (
@@ -279,11 +284,14 @@ export function SigmaImportModal({ onParsed, onClose }: Props) {
             <EuiSpacer size="m" />
             <EuiText size="s">
               <p>
-                <strong>{String((nativeReady.rule as { name?: unknown }).name ?? 'Unnamed rule')}</strong>{' '}
+                <strong>
+                  {String((nativeReady.rule as { name?: unknown }).name ?? 'Unnamed rule')}
+                </strong>{' '}
                 {typeBadge(nativeReady.mode)}
               </p>
               <p>
-                index: <code>{String((nativeReady.rule as { index?: unknown }).index ?? '(none)')}</code>
+                index:{' '}
+                <code>{String((nativeReady.rule as { index?: unknown }).index ?? '(none)')}</code>
               </p>
             </EuiText>
           </>

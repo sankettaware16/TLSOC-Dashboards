@@ -11,6 +11,30 @@ if [ ! -f .env ]; then
 fi
 set -a; source .env; set +a
 
+# ---- Version check ----
+CURRENT_VERSION=""
+if docker inspect tlsoc-dashboards >/dev/null 2>&1; then
+  CURRENT_VERSION=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' tlsoc-dashboards 2>/dev/null || echo "")
+fi
+if [ -n "$CURRENT_VERSION" ]; then
+  echo "[+] Current version: $CURRENT_VERSION"
+  CURRENT_MAJOR=$(echo "$CURRENT_VERSION" | cut -d. -f1)
+  TARGET_TAG=$(echo "$TLSOC_DASHBOARDS_IMAGE" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo "")
+  if [ -n "$TARGET_TAG" ]; then
+    TARGET_MAJOR=$(echo "$TARGET_TAG" | cut -d. -f1)
+    echo "[+] Target version:  $TARGET_TAG"
+    if [ "$CURRENT_MAJOR" != "$TARGET_MAJOR" ]; then
+      echo ""
+      echo "[!] MAJOR VERSION JUMP detected ($CURRENT_VERSION → $TARGET_TAG)."
+      echo "    Major upgrades may include breaking changes."
+      echo "    Read the CHANGELOG and upgrade guide before proceeding."
+      echo ""
+      read -r -p "    Continue? [y/N] " CONFIRM
+      [ "$CONFIRM" != "y" ] && [ "$CONFIRM" != "Y" ] && { echo "    Upgrade cancelled."; exit 0; }
+    fi
+  fi
+fi
+
 # ---- Backup before upgrade ----
 if [ -f backup.sh ]; then
   echo "[+] Running pre-upgrade backup…"

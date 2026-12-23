@@ -253,10 +253,7 @@ describe('lowerPplToCompileInput — metrics and having', () => {
   });
 
   it('by fields resolve through resolveField, order preserved', () => {
-    const out = lower(
-      'source=x | stats count() by source.ip, user_agent.original',
-      moodleResolver
-    );
+    const out = lower('source=x | stats count() by source.ip, user_agent.original', moodleResolver);
     expect(out.spec.by).toEqual(['source.ip', 'user_agent.original.keyword']);
   });
 
@@ -390,15 +387,15 @@ describe('assertValidPplRule', () => {
 
   it('rejects a rule whose query has no by (single-bucket rules are out in v1.2.3)', () => {
     const pplText = 'source=x | stats count()';
-    expect(() =>
-      assertValidPplRule({ ...VALID, pplText, index: 'x', groupBy: [] })
-    ).toThrow(/group by at least one field/);
+    expect(() => assertValidPplRule({ ...VALID, pplText, index: 'x', groupBy: [] })).toThrow(
+      /group by at least one field/
+    );
   });
 
   it('rejects a non-positive window', () => {
-    expect(() =>
-      assertValidPplRule({ ...VALID, window: { value: 0, unit: 'MINUTES' } })
-    ).toThrow(/positive time window/);
+    expect(() => assertValidPplRule({ ...VALID, window: { value: 0, unit: 'MINUTES' } })).toThrow(
+      /positive time window/
+    );
   });
 
   it('rejects runEvery > window (the never-evaluated-gap invariant)', () => {
@@ -445,9 +442,7 @@ describe('pplRuleToCompileInput + makeFieldResolver (the registry compile path)'
 
   it('throws (never returns garbage) when the stored pplText is invalid', () => {
     const rule = makeRule(SCANNER_PPL);
-    expect(() => pplRuleToCompileInput({ ...rule, pplText: 'source=x | head 5' })).toThrow(
-      /head/
-    );
+    expect(() => pplRuleToCompileInput({ ...rule, pplText: 'source=x | head 5' })).toThrow(/head/);
   });
 });
 

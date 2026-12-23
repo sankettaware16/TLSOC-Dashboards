@@ -80,8 +80,7 @@ const defaultNavGroups = {
       defaultMessage: 'Security Operations',
     }),
     description: i18n.translate('core.ui.group.security.analytics.description', {
-      defaultMessage:
-        'Monitor, detect, and investigate security threats across your environment.',
+      defaultMessage: 'Monitor, detect, and investigate security threats across your environment.',
     }),
     order: 5000,
     icon: 'wsSecurityAnalytics',

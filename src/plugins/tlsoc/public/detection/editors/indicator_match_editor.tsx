@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useEffect, useMemo, useState } from 'react';
 import {
   EuiAccordion,
@@ -21,10 +19,7 @@ import {
   EuiTitle,
 } from '@elastic/eui';
 import { ConditionGroup } from '../../../common/detection';
-import {
-  VALUE_LIST_INLINE_MAX_VALUES,
-  ValueListType,
-} from '../../../common/value_lists';
+import { VALUE_LIST_INLINE_MAX_VALUES, ValueListType } from '../../../common/value_lists';
 import { ConditionRow } from '../condition_row';
 import type { RuleEditorProps } from '../type_registry';
 
@@ -153,8 +148,8 @@ export function IndicatorMatchEditor(props: IndicatorMatchEditorProps) {
       <EuiSpacer size="s" />
       <EuiText size="s" color="subdued">
         <p>
-          Fire when the event field's value appears in a value list. Lists are managed under
-          Threat Intel; the list's size decides how the rule executes (shown below).
+          Fire when the event field&apos;s value appears in a value list. Lists are managed under
+          Threat Intel; the list&apos;s size decides how the rule executes (shown below).
         </p>
       </EuiText>
       <EuiSpacer size="s" />
@@ -171,10 +166,7 @@ export function IndicatorMatchEditor(props: IndicatorMatchEditorProps) {
         </EuiCallOut>
       ) : (
         <>
-          <EuiFormRow
-            label="Value list"
-            helpText="Which indicator list to match events against."
-          >
+          <EuiFormRow label="Value list" helpText="Which indicator list to match events against.">
             <EuiSelect
               value={listId}
               onChange={(e) => onListChange(e.target.value)}
@@ -230,11 +222,11 @@ export function IndicatorMatchEditor(props: IndicatorMatchEditorProps) {
                 >
                   <p>
                     A per-event (doc-level) rule: one alert per matching event, with the matching
-                    documents attached in the alert flyout — the best triage quality. When the
-                    list changes, the rule is rewritten in the background (one run of lag). If
-                    the list ever grows past {VALUE_LIST_INLINE_MAX_VALUES} values, re-save this
-                    rule to switch it to lookup mode — TLSOC refuses to compile larger inline
-                    queries because past 1,024 values they silently match nothing.
+                    documents attached in the alert flyout — the best triage quality. When the list
+                    changes, the rule is rewritten in the background (one run of lag). If the list
+                    ever grows past {VALUE_LIST_INLINE_MAX_VALUES} values, re-save this rule to
+                    switch it to lookup mode — TLSOC refuses to compile larger inline queries
+                    because past 1,024 values they silently match nothing.
                   </p>
                 </EuiCallOut>
               ) : (
@@ -244,10 +236,10 @@ export function IndicatorMatchEditor(props: IndicatorMatchEditorProps) {
                   title={`Lookup mode (${selectedList.count} values)`}
                 >
                   <p>
-                    The list is matched live at every run: one alert per matched indicator value
-                    per run window. The alert carries the matched VALUE (not the matching
-                    documents — that is the honest tradeoff versus inline mode); list edits apply
-                    on the next run without re-saving. Runs on the cadence set under Schedule.
+                    The list is matched live at every run: one alert per matched indicator value per
+                    run window. The alert carries the matched VALUE (not the matching documents —
+                    that is the honest tradeoff versus inline mode); list edits apply on the next
+                    run without re-saving. Runs on the cadence set under Schedule.
                   </p>
                 </EuiCallOut>
               )}
@@ -264,8 +256,8 @@ export function IndicatorMatchEditor(props: IndicatorMatchEditorProps) {
         <EuiSpacer size="s" />
         <EuiText size="s" color="subdued">
           <p>
-            Only events matching these conditions are checked against the list. Leave empty to
-            check every event.
+            Only events matching these conditions are checked against the list. Leave empty to check
+            every event.
           </p>
         </EuiText>
         <EuiSpacer size="s" />

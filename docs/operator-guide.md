@@ -26,11 +26,61 @@ docker compose logs -f --tail 50 tlsoc-dashboards
 docker compose restart tlsoc-dashboards
 ```
 
-### Upgrade
+### Upgrade (minor version)
 ```bash
 bash upgrade.sh
 ```
-This backs up config, pulls the latest image, and restarts all services.
+This backs up config, pulls the latest image, and restarts all services. Data volumes
+are preserved — your cases, detections, alerts, and indices survive the upgrade.
+
+### Upgrade from v1.x to v2.0
+
+v2.0 is a major release. Follow these steps:
+
+1. **Back up first** (critical — major upgrades are not reversible):
+   ```bash
+   bash backup.sh
+   # Also save a copy of .env and docker-compose.yml outside the distro directory
+   cp .env ~/tlsoc-backup-pre-v2.env
+   ```
+
+2. **Download the v2.0 distribution kit:**
+   ```bash
+   curl -LO https://github.com/sankettaware16/TLSOC-Dashboards/releases/download/v2.0.0/tlsocdistro.tar.gz
+   tar xzf tlsocdistro.tar.gz
+   ```
+
+3. **Merge your .env** — copy your credentials from the old `.env` into the new one:
+   ```bash
+   # The new .env.example may have new variables. Keep your existing passwords:
+   grep '^OPENSEARCH_ADMIN_PASSWORD=' ~/tlsoc-backup-pre-v2.env
+   grep '^COOKIE_PASSWORD=' ~/tlsoc-backup-pre-v2.env
+   # Paste those values into the new .env
+   ```
+
+4. **Run the upgrade:**
+   ```bash
+   bash upgrade.sh
+   ```
+   The script detects the major version jump and asks for confirmation.
+
+5. **Verify:**
+   ```bash
+   docker compose ps          # all 4 services healthy
+   curl -sk https://localhost:5601/app/login  # returns 200
+   ```
+
+**What changes in v2.0:**
+- Credential generation at install time (no more hardcoded defaults)
+- Port 9200 locked to internal Docker network
+- Healthchecks on all services
+- New CI/CD and release automation
+- Saved-object migration baselines for all TLSOC types
+
+**What is preserved:**
+- All OpenSearch data (indices, cases, detections, alerts) in Docker volumes
+- Your `.env` credentials
+- TLS certificates in `certs/`
 
 ### Backup
 ```bash

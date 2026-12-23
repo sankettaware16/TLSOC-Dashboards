@@ -6,8 +6,6 @@
 import { applyAlertOverride, effectiveAlertState, overrideOwners } from './override';
 import { AlertOverrideAttributes, AlertState, TlsocAlert } from './types';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const baseAlert = (state: AlertState): TlsocAlert => ({
   id: 'alert-1',
   monitorId: 'm1',

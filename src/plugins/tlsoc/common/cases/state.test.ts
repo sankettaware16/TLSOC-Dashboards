@@ -3,7 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ALLOWED_TRANSITIONS, CASE_STATUSES, assertTransition, canTransition, nextStatuses } from './state';
+import {
+  ALLOWED_TRANSITIONS,
+  CASE_STATUSES,
+  assertTransition,
+  canTransition,
+  nextStatuses,
+} from './state';
 import { CaseStatus } from './types';
 
 describe('CASE_STATUSES', () => {
@@ -14,13 +20,15 @@ describe('CASE_STATUSES', () => {
 
 describe('canTransition — allowed transitions', () => {
   // Enumerate every entry in ALLOWED_TRANSITIONS and assert canTransition returns true
-  (Object.entries(ALLOWED_TRANSITIONS) as [CaseStatus, CaseStatus[]][]).forEach(([from, tos]) => {
-    tos.forEach((to) => {
-      it(`allows ${from} → ${to}`, () => {
-        expect(canTransition(from, to)).toBe(true);
+  (Object.entries(ALLOWED_TRANSITIONS) as Array<[CaseStatus, CaseStatus[]]>).forEach(
+    ([from, tos]) => {
+      tos.forEach((to) => {
+        it(`allows ${from} → ${to}`, () => {
+          expect(canTransition(from, to)).toBe(true);
+        });
       });
-    });
-  });
+    }
+  );
 });
 
 describe('canTransition — same-status no-op', () => {
@@ -60,13 +68,15 @@ describe('canTransition — reopen', () => {
 });
 
 describe('assertTransition — allowed transitions do not throw', () => {
-  (Object.entries(ALLOWED_TRANSITIONS) as [CaseStatus, CaseStatus[]][]).forEach(([from, tos]) => {
-    tos.forEach((to) => {
-      it(`does not throw for ${from} → ${to}`, () => {
-        expect(() => assertTransition(from, to)).not.toThrow();
+  (Object.entries(ALLOWED_TRANSITIONS) as Array<[CaseStatus, CaseStatus[]]>).forEach(
+    ([from, tos]) => {
+      tos.forEach((to) => {
+        it(`does not throw for ${from} → ${to}`, () => {
+          expect(() => assertTransition(from, to)).not.toThrow();
+        });
       });
-    });
-  });
+    }
+  );
 });
 
 describe('assertTransition — same-status does not throw', () => {

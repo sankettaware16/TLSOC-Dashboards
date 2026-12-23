@@ -30,7 +30,10 @@ export function timeAgo(iso: string | null | undefined, nowMs: number): string {
 }
 
 /** Freshness color: fresh (<5m) success, <1h default, older warning. */
-export function freshnessColor(iso: string | null | undefined, nowMs: number): 'success' | 'subdued' | 'warning' {
+export function freshnessColor(
+  iso: string | null | undefined,
+  nowMs: number
+): 'success' | 'subdued' | 'warning' {
   if (!iso) return 'subdued';
   const then = Date.parse(iso);
   if (Number.isNaN(then)) return 'subdued';

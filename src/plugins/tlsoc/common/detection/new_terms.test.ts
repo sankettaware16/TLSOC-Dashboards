@@ -332,7 +332,6 @@ describe('v1.2.3 D9 — new-terms exceptions (bucket must_not clause)', () => {
       historyWindow: { value: 30, unit: 'DAYS' },
       groupBy: ['source.geo.country_iso_code'],
       ...overrides,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as unknown) as any);
 
   it('byte identity: exceptions absent and exceptions [] compile identically', () => {

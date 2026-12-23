@@ -42,10 +42,7 @@ describe('pickIndicatorListMode — the size-based hybrid decision', () => {
 
 describe('compileIndicatorInlineToDocMonitor — the inline (doc-level) golden', () => {
   it('compiles the exact doc-level monitor (emission mirrors monitor.ts byte-for-byte)', () => {
-    const monitor = compileIndicatorInlineToDocMonitor(baseRule(), [
-      '10.0.0.66',
-      '192.168.0.0/16',
-    ]);
+    const monitor = compileIndicatorInlineToDocMonitor(baseRule(), ['10.0.0.66', '192.168.0.0/16']);
     expect(monitor).toEqual({
       type: 'monitor',
       name: 'IOC hits — known bad IPs',
@@ -112,7 +109,9 @@ describe('compileIndicatorInlineToDocMonitor — the inline (doc-level) golden',
     expect(monitor.schedule).toEqual({ period: { interval: 5, unit: 'MINUTES' } });
   });
 
-  it(`REFUSES ${VALUE_LIST_INLINE_MAX_VALUES + 1} values BY NAME — never truncates (the silent 1024 cliff)`, () => {
+  it(`REFUSES ${
+    VALUE_LIST_INLINE_MAX_VALUES + 1
+  } values BY NAME — never truncates (the silent 1024 cliff)`, () => {
     const values = Array.from({ length: VALUE_LIST_INLINE_MAX_VALUES + 1 }, (_, i) => `ioc-${i}`);
     expect(() => compileIndicatorInlineToDocMonitor(baseRule(), values)).toThrow(
       /901 values.*900-value inline limit.*NEVER truncated.*silently matches nothing/s
@@ -264,10 +263,7 @@ describe('assertValidIndicatorMatchRule — reject-by-name battery', () => {
     ],
     [{ ...baseRule(), groupBy: [] }, /group by exactly its event field/],
     [{ ...baseRule(), groupBy: ['user.name'] }, /group by exactly its event field/],
-    [
-      { ...baseRule(), groupBy: ['source.ip', 'user.name'] },
-      /group by exactly its event field/,
-    ],
+    [{ ...baseRule(), groupBy: ['source.ip', 'user.name'] }, /group by exactly its event field/],
     [
       { ...baseRule(), filter: { logic: 'AND' as const, conditions: [] } },
       /pre-filter must contain at least one condition/,
@@ -285,7 +281,10 @@ describe('assertValidIndicatorMatchRule — reject-by-name battery', () => {
     [{ ...baseRule(), runEvery: { value: 0, unit: 'MINUTES' as const } }, /positive run-every/],
     [{ ...baseRule(), runEvery: { value: 1.5, unit: 'MINUTES' as const } }, /positive run-every/],
     [
-      ({ ...baseRule(), runEvery: { value: 5, unit: 'weeks' } } as unknown) as IndicatorMatchRuleDefinition,
+      ({
+        ...baseRule(),
+        runEvery: { value: 5, unit: 'weeks' },
+      } as unknown) as IndicatorMatchRuleDefinition,
       /unknown run-every unit "weeks"/,
     ],
   ])('rejects %#', (rule, message) => {
@@ -307,7 +306,9 @@ describe('assertValidIndicatorMatchRule — reject-by-name battery', () => {
  * ————————————————————————————————————————————————————————————————————————————————————————————
  */
 describe('v1.2.3 D9 — indicator-match exceptions', () => {
-  const d9Rule = (overrides: Partial<IndicatorMatchRuleDefinition> = {}): IndicatorMatchRuleDefinition => ({
+  const d9Rule = (
+    overrides: Partial<IndicatorMatchRuleDefinition> = {}
+  ): IndicatorMatchRuleDefinition => ({
     name: 'ioc rule',
     severity: 'high',
     index: 'fosstlsoc-logs-*',
@@ -342,9 +343,7 @@ describe('v1.2.3 D9 — indicator-match exceptions', () => {
         }),
         ['1.2.3.4']
       )
-    ).toBe(
-      '(source.ip:("1.2.3.4") AND (event.category:"network")) AND NOT (user.name:"svc")'
-    );
+    ).toBe('(source.ip:("1.2.3.4") AND (event.category:"network")) AND NOT (user.name:"svc")');
   });
 
   it('lookup monitor — byte identity without exceptions; must_not clause appended with them', () => {
@@ -370,6 +369,8 @@ describe('v1.2.3 D9 — indicator-match exceptions', () => {
       assertValidIndicatorMatchRule(
         d9Rule({ exceptions: [{ field: 's', op: 'cidr', values: ['999.0.0.0/8'] }] })
       )
-    ).toThrow('Indicator-match rule "ioc rule": exception 1 ("s"): "999.0.0.0/8" is not a valid CIDR');
+    ).toThrow(
+      'Indicator-match rule "ioc rule": exception 1 ("s"): "999.0.0.0/8" is not a valid CIDR'
+    );
   });
 });

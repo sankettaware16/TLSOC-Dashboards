@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { TlsocAlert } from '../alerts';
 
 /** The index + absolute time window a case's investigation surface (Task 4.5) is scoped to. */
@@ -48,7 +46,7 @@ export function deriveInvestigationScope(alerts: ScopeAlert[], nowMs: number): I
 
   const starts = alerts.map((a) => a.startTime).filter((t): t is number => t != null);
   const uppers = alerts.map((a) => a.endTime ?? a.lastNotificationTime ?? nowMs);
-  let from = starts.length ? Math.min(...starts) : Math.min(...uppers);
+  const from = starts.length ? Math.min(...starts) : Math.min(...uppers);
   let to = Math.max(...uppers);
   if (to <= from) {
     to = from + HOUR_MS; // guard a degenerate (point-in-time) window

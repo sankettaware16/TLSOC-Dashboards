@@ -3,13 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  AggFilter,
-  AggregationCompileInput,
-  HavingExpr,
-  MetricDef,
-  MetricFn,
-} from './agg_types';
+import { AggFilter, AggregationCompileInput, HavingExpr, MetricDef, MetricFn } from './agg_types';
 import { assertValidTimeWindowUnit, windowMinutes } from './internal';
 import { exceptionsToFilterClause, validateExceptions } from './exceptions';
 import { RuleMetadataFields, Severity, TimeWindow } from './types';
@@ -69,8 +63,7 @@ export interface PplRuleDefinition extends RuleMetadataFields {
 /** The default {@link ResolveField} for a saved rule: look up `fieldMap`, else pass through. */
 export function makeFieldResolver(rule: PplRuleDefinition): ResolveField {
   const map = rule.fieldMap ?? {};
-  return (field: string) =>
-    Object.prototype.hasOwnProperty.call(map, field) ? map[field] : field;
+  return (field: string) => (Object.prototype.hasOwnProperty.call(map, field) ? map[field] : field);
 }
 
 /**
@@ -351,10 +344,7 @@ function lowerHaving(
 /**
  * One where-expression → one bool-filter clause (research_r4.md §3.4, explain-verified shapes).
  */
-function compileWhereExpr(
-  expr: WhereExpr,
-  resolveField: ResolveField
-): Record<string, unknown> {
+function compileWhereExpr(expr: WhereExpr, resolveField: ResolveField): Record<string, unknown> {
   switch (expr.kind) {
     case 'and':
       return { bool: { filter: expr.operands.map((e) => compileWhereExpr(e, resolveField)) } };

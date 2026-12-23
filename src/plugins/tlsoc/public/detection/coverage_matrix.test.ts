@@ -92,9 +92,9 @@ describe('foldCoverage', () => {
       {}, // no threat at all
       { threat: [] },
       // Structurally broken entries an imported rule could carry.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       { threat: [{ framework: 'MITRE ATT&CK', technique: 'not-an-array' } as any] },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       { threat: [{ framework: 'MITRE ATT&CK', technique: [{ id: 42 }] } as any] },
       { threat: threatWith('T1110') },
     ];

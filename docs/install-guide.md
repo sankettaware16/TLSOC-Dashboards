@@ -20,7 +20,7 @@ bash install.sh
 ```
 
 The installer will:
-1. Generate unique admin, kibanaserver, and cookie encryption passwords
+1. Generate a unique admin password and cookie encryption key
 2. Auto-detect the host's LAN IP for Kafka advertising
 3. Generate a self-signed TLS certificate for HTTPS
 4. Start OpenSearch, TLSOC Dashboards, Kafka, and Logstash
@@ -47,12 +47,12 @@ All settings are in `.env`:
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `OPENSEARCH_ADMIN_PASSWORD` | Admin login password | Auto-generated |
-| `KIBANASERVER_PASSWORD` | Internal dashboards→OpenSearch auth | Auto-generated |
 | `COOKIE_PASSWORD` | Session cookie encryption key | Auto-generated |
 | `DASHBOARDS_PORT` | HTTPS port for the web UI | `5601` |
 | `OPENSEARCH_HEAP` | OpenSearch JVM heap | `1g` |
 | `PARSER_OUTPUT_DIR` | Where the FOSS SOC Engine writes parsed logs | `/var/log/soc_output` |
 | `HOST_IP` | LAN IP advertised to endpoints | Auto-detected |
+| `TLSOC_DASHBOARDS_IMAGE` | Docker image for TLSOC Dashboards | GHCR public image |
 
 ## Production Hardening
 

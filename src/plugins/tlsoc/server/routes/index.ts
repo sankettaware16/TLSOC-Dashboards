@@ -51,6 +51,12 @@ export function registerDetectionRoutes(
   // log-index pattern for the base view's title; `workspaceEnabled` gates the no-workspace orphan
   // guard (PROB-2 WORKSPACE-FLOW fix).
   if (getIndexPatternsServiceFactory) {
-    registerDataViewsRoutes(router, logger, getIndexPatternsServiceFactory, overview, workspaceEnabled);
+    registerDataViewsRoutes(
+      router,
+      logger,
+      getIndexPatternsServiceFactory,
+      overview,
+      workspaceEnabled
+    );
   }
 }

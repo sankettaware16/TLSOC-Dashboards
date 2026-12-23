@@ -89,7 +89,11 @@ export function registerOverviewRoutes(router: IRouter, logger: Logger, overview
         const total = (body.hits?.total as { value?: number } | undefined)?.value ?? 0;
 
         if (total === 0) {
-          const { body: countBody } = await client.count({ index, ignore_unavailable: true, allow_no_indices: true });
+          const { body: countBody } = await client.count({
+            index,
+            ignore_unavailable: true,
+            allow_no_indices: true,
+          });
           if (!countBody.count) return response.ok({ body: pristine() });
           const { body: latest } = await client.search({
             index,
@@ -97,7 +101,9 @@ export function registerOverviewRoutes(router: IRouter, logger: Logger, overview
             ignore_unavailable: true,
             allow_no_indices: true,
           });
-          const latestHit = latest.hits?.hits?.[0]?._source as { '@timestamp'?: string } | undefined;
+          const latestHit = latest.hits?.hits?.[0]?._source as
+            | { '@timestamp'?: string }
+            | undefined;
           return response.ok({
             body: {
               state: 'live',

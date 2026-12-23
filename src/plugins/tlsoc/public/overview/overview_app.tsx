@@ -95,7 +95,13 @@ export const OverviewApp: React.FC<OverviewAppProps> = ({ core }) => {
   const live = vm?.state === 'live';
   const freshColor = live && vm?.kpis ? freshnessColor(vm.kpis.freshness, nowMs) : 'subdued';
   const liveDot =
-    refreshMs === 0 ? { color: 'subdued' as const, label: 'Paused' } : freshColor === 'success' ? { color: 'success' as const, label: 'Live' } : freshColor === 'warning' ? { color: 'warning' as const, label: 'Stale' } : { color: 'primary' as const, label: 'Live' };
+    refreshMs === 0
+      ? { color: 'subdued' as const, label: 'Paused' }
+      : freshColor === 'success'
+      ? { color: 'success' as const, label: 'Live' }
+      : freshColor === 'warning'
+      ? { color: 'warning' as const, label: 'Stale' }
+      : { color: 'primary' as const, label: 'Live' };
 
   return (
     <EuiPage paddingSize="l">
@@ -197,15 +203,29 @@ export const OverviewApp: React.FC<OverviewAppProps> = ({ core }) => {
         )}
 
         {vm && vm.state === 'pristine' && (
-          <PristineState indexPattern={vm.indexPattern} onRefresh={reload} refreshing={refreshing} />
+          <PristineState
+            indexPattern={vm.indexPattern}
+            onRefresh={reload}
+            refreshing={refreshing}
+          />
         )}
 
         {vm && vm.state === 'live' && (
-          <LiveDashboard vm={vm} darkMode={darkMode} nowMs={nowMs} onWiden={() => setWindow('1y')} />
+          <LiveDashboard
+            vm={vm}
+            darkMode={darkMode}
+            nowMs={nowMs}
+            onWiden={() => setWindow('1y')}
+          />
         )}
 
         {showGuide && (
-          <EuiFlyout ownFocus onClose={() => setShowGuide(false)} size="m" aria-labelledby="tlsoc-add-source">
+          <EuiFlyout
+            ownFocus
+            onClose={() => setShowGuide(false)}
+            size="m"
+            aria-labelledby="tlsoc-add-source"
+          >
             <EuiFlyoutHeader hasBorder>
               <EuiTitle size="m">
                 <h2 id="tlsoc-add-source">Add an endpoint or log source</h2>
@@ -218,7 +238,13 @@ export const OverviewApp: React.FC<OverviewAppProps> = ({ core }) => {
             <EuiFlyoutBody>
               <OnboardingGuide withIntro={false} />
               <EuiSpacer size="m" />
-              <EuiButton onClick={() => { setShowGuide(false); reload(); }} iconType="refresh">
+              <EuiButton
+                onClick={() => {
+                  setShowGuide(false);
+                  reload();
+                }}
+                iconType="refresh"
+              >
                 Done — refresh the overview
               </EuiButton>
             </EuiFlyoutBody>

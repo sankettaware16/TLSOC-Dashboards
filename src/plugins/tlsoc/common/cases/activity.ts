@@ -43,7 +43,8 @@ export function describeAlertsLinked(count: number): string {
  * Alerting call may have only partly done.
  */
 export function describeAlertsAcknowledged(acked: number, failed: number): string {
-  const ackedPart = acked === 1 ? 'Acknowledged 1 linked alert' : `Acknowledged ${acked} linked alerts`;
+  const ackedPart =
+    acked === 1 ? 'Acknowledged 1 linked alert' : `Acknowledged ${acked} linked alerts`;
   if (failed <= 0) return `${ackedPart} on close`;
   return `${ackedPart} on close (${failed} could not be acknowledged)`;
 }

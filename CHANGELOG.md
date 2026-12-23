@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 - Phase 6: Professional distribution — credential generation, locked ports, healthchecks,
   CI/CD workflows, issue templates, changelog, upgrade/backup/uninstall scripts
+- LDAPS production config template with certificate validation and AD support
+- SAML 2.0 config template with full IdP integration instructions
+- OpenID Connect config template for Keycloak, Azure AD, Google Workspace
+- Notification channels guide — Slack, email, and webhook alerting for detection rules
+- MISP threat intel sync script — automatic IOC ingestion into value lists
+- Threat Intel guide — value lists, MISP integration, indicator-match detection rules
+- Major-version upgrade detection in upgrade.sh with confirmation prompt
+- Detailed v1.x → v2.0 upgrade path documentation in operator guide
 
 ## [1.3.1] — 2026-08-05
 

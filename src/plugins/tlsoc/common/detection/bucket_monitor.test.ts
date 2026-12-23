@@ -6,20 +6,20 @@
 import { compileToBucketLevelMonitor } from './bucket_monitor';
 import { CountThreshold, ThresholdRuleDefinition, TimeWindow } from './types';
 
-const baseRule = (
-  overrides: Partial<ThresholdRuleDefinition> = {}
-): ThresholdRuleDefinition => ({
+const baseRule = (overrides: Partial<ThresholdRuleDefinition> = {}): ThresholdRuleDefinition => ({
   name: 'r',
   severity: 'high',
   index: 'fosstlsoc-logs-*',
-  filter: { logic: 'AND', conditions: [{ field: 'event.outcome', operator: 'equals', value: 'failure' }] },
+  filter: {
+    logic: 'AND',
+    conditions: [{ field: 'event.outcome', operator: 'equals', value: 'failure' }],
+  },
   groupBy: ['source.ip'],
   window: { value: 5, unit: 'MINUTES' },
   threshold: { operator: 'gt', value: 10 },
   ...overrides,
 });
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 const aggOf = (m: ReturnType<typeof compileToBucketLevelMonitor>) =>
   (m.inputs[0].search.query.aggregations as any).tlsoc_groups.composite;
 const filtersOf = (m: ReturnType<typeof compileToBucketLevelMonitor>) =>
@@ -125,7 +125,10 @@ describe('assertValidThresholdRule — run-every guards (via compile, WS-20)', (
   it('R > T throws (a longer cadence would leave an uncovered gap)', () => {
     expect(() =>
       compileToBucketLevelMonitor(
-        baseRule({ window: { value: 5, unit: 'MINUTES' }, runEvery: { value: 10, unit: 'MINUTES' } })
+        baseRule({
+          window: { value: 5, unit: 'MINUTES' },
+          runEvery: { value: 10, unit: 'MINUTES' },
+        })
       )
     ).toThrow(/run-every must not exceed the threshold window/);
   });

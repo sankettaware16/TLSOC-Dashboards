@@ -17,7 +17,8 @@ describe('golden: realistic SOC detections compile to BOTH Sigma and a doc-level
     const rule: RuleDefinition = {
       id: '2b6e1f8c-0a2d-4c6e-9b21-failedsshlogin',
       name: 'Failed SSH login from a watchlisted source IP',
-      description: 'A failed SSH authentication originating from a known-suspicious source address.',
+      description:
+        'A failed SSH authentication originating from a known-suspicious source address.',
       severity: 'high',
       index: 'fosstlsoc-logs-*',
       logSource: { category: 'authentication', product: 'linux', service: 'auth' },
@@ -38,7 +39,8 @@ describe('golden: realistic SOC detections compile to BOTH Sigma and a doc-level
       title: 'Failed SSH login from a watchlisted source IP',
       id: '2b6e1f8c-0a2d-4c6e-9b21-failedsshlogin',
       status: 'experimental',
-      description: 'A failed SSH authentication originating from a known-suspicious source address.',
+      description:
+        'A failed SSH authentication originating from a known-suspicious source address.',
       references: ['https://attack.mitre.org/techniques/T1110/'],
       author: 'TLSOC',
       date: '2026/06/22',

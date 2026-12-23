@@ -34,7 +34,11 @@ export const EventsByTypeChart: React.FC<EventsByTypeChartProps> = ({ data, dark
   for (const bucket of data) {
     if (bucket.byType.length > 0) {
       for (const s of bucket.byType) {
-        rows.push({ t: bucket.t, type: SOURCE_TYPE_LABELS[s.key as SourceType] ?? s.key, count: s.count });
+        rows.push({
+          t: bucket.t,
+          type: SOURCE_TYPE_LABELS[s.key as SourceType] ?? s.key,
+          count: s.count,
+        });
         seenTypes.add(s.key);
       }
     } else if (bucket.total > 0) {
@@ -59,7 +63,12 @@ export const EventsByTypeChart: React.FC<EventsByTypeChartProps> = ({ data, dark
             showLegend
             legendPosition={Position.Right}
           />
-          <Axis id="bottom" position={Position.Bottom} tickFormat={timeFormatter(niceTimeFormatByDay(2))} showGridLines={false} />
+          <Axis
+            id="bottom"
+            position={Position.Bottom}
+            tickFormat={timeFormatter(niceTimeFormatByDay(2))}
+            showGridLines={false}
+          />
           <Axis id="left" position={Position.Left} showGridLines ticks={4} />
           <BarSeries
             id="events"

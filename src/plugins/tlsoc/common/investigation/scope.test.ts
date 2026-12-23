@@ -13,7 +13,12 @@ const NOW = Date.UTC(2026, 4, 16, 12, 0, 0);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
-const ruleFor = (index: string) => ({ soId: `so-${index}`, name: `${index} rule`, mode: 'stateful', index });
+const ruleFor = (index: string) => ({
+  soId: `so-${index}`,
+  name: `${index} rule`,
+  mode: 'stateful',
+  index,
+});
 const mk = (over: Record<string, unknown>) => ({
   rule: null,
   startTime: null,
@@ -21,7 +26,7 @@ const mk = (over: Record<string, unknown>) => ({
   lastNotificationTime: null,
   ...over,
 });
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 const derive = (alerts: any[], now = NOW) => deriveInvestigationScope(alerts as any, now);
 
 describe('deriveInvestigationScope — time window', () => {
@@ -92,10 +97,16 @@ describe('deriveInvestigationScope — index selection (decision pinned here)', 
 
   it('on a tie, the FIRST-occurring index wins', () => {
     expect(
-      derive([mk({ rule: ruleFor('A'), startTime: T_1000 }), mk({ rule: ruleFor('B'), startTime: T_1000 })]).index
+      derive([
+        mk({ rule: ruleFor('A'), startTime: T_1000 }),
+        mk({ rule: ruleFor('B'), startTime: T_1000 }),
+      ]).index
     ).toBe('A');
     expect(
-      derive([mk({ rule: ruleFor('B'), startTime: T_1000 }), mk({ rule: ruleFor('A'), startTime: T_1000 })]).index
+      derive([
+        mk({ rule: ruleFor('B'), startTime: T_1000 }),
+        mk({ rule: ruleFor('A'), startTime: T_1000 }),
+      ]).index
     ).toBe('B');
   });
 
@@ -116,7 +127,6 @@ describe('deriveInvestigationScope — index selection (decision pinned here)', 
   });
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const evAlert = (over: Record<string, unknown>): any => ({
   relatedDocIds: [],
   bucketKeys: undefined,
@@ -170,12 +180,16 @@ describe('deriveEvidence — groupScopes', () => {
   });
 
   it('alert with bucketKeys but no rule.groupBy is skipped', () => {
-    const e = deriveEvidence([evAlert({ bucketKeys: ['host-1'], rule: { ...ruleFor('idx'), groupBy: undefined } })]);
+    const e = deriveEvidence([
+      evAlert({ bucketKeys: ['host-1'], rule: { ...ruleFor('idx'), groupBy: undefined } }),
+    ]);
     expect(e.groupScopes).toEqual([]);
   });
 
   it('alert with rule.groupBy but no bucketKeys is skipped', () => {
-    const e = deriveEvidence([evAlert({ bucketKeys: undefined, rule: { ...ruleFor('idx'), groupBy: ['host.name'] } })]);
+    const e = deriveEvidence([
+      evAlert({ bucketKeys: undefined, rule: { ...ruleFor('idx'), groupBy: ['host.name'] } }),
+    ]);
     expect(e.groupScopes).toEqual([]);
   });
 
@@ -217,14 +231,13 @@ describe('buildEvidenceFilter', () => {
       query: {
         bool: {
           should: [
-            { bool: { filter: [{ term: { _index: 'idx-a' } }, { ids: { values: ['a1', 'a2'] } }] } },
+            {
+              bool: { filter: [{ term: { _index: 'idx-a' } }, { ids: { values: ['a1', 'a2'] } }] },
+            },
             { bool: { filter: [{ term: { _index: 'idx-b' } }, { ids: { values: ['b1'] } }] } },
             {
               bool: {
-                filter: [
-                  { term: { 'host.name': 'host-1' } },
-                  { term: { 'user.name': 'admin' } },
-                ],
+                filter: [{ term: { 'host.name': 'host-1' } }, { term: { 'user.name': 'admin' } }],
               },
             },
           ],
@@ -235,7 +248,10 @@ describe('buildEvidenceFilter', () => {
   });
 
   it('includes minimum_should_match when only docRefs are present', () => {
-    const result = buildEvidenceFilter({ docRefs: [{ id: 'a1', index: 'idx-a' }], groupScopes: [] });
+    const result = buildEvidenceFilter({
+      docRefs: [{ id: 'a1', index: 'idx-a' }],
+      groupScopes: [],
+    });
     expect(result?.query.bool.minimum_should_match).toBe(1);
   });
 });

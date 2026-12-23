@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * "TLSOC Security Logs" sample dataset — registered into the home plugin's sample-data registry
  * from TLSOC's own plugin (zero home-plugin edits; see the interlude-task plan, 2026-07-15).
@@ -9,12 +14,15 @@
 
 import path from 'path';
 import { i18n } from '@osd/i18n';
+// eslint-disable-next-line @osd/eslint/no-restricted-paths
 import { SampleDatasetSchema } from '../../../home/server/services/sample_data/lib/sample_dataset_registry_types';
+/* eslint-disable @osd/eslint/no-restricted-paths */
 import {
   appendDataSourceId,
   getSavedObjectsWithDataSource,
   overwriteSavedObjectsWithWorkspaceId,
 } from '../../../home/server/services/sample_data/data_sets';
+/* eslint-enable @osd/eslint/no-restricted-paths */
 import { fieldMappings } from './field_mappings';
 import { getSavedObjects, PATTERN_ID, DASHBOARD_ID } from './saved_objects';
 

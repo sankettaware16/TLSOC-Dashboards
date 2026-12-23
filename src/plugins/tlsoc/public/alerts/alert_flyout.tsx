@@ -29,10 +29,7 @@ import {
 } from '@elastic/eui';
 import { CoreStart } from 'opensearch-dashboards/public';
 import { compositeSourceName } from '../../common/detection/internal';
-import {
-  ExceptionEntry,
-  MAX_EXCEPTION_ENTRIES,
-} from '../../common/detection/exceptions';
+import { ExceptionEntry, MAX_EXCEPTION_ENTRIES } from '../../common/detection/exceptions';
 import {
   TlsocAlert,
   buildBucketContext,
@@ -113,9 +110,7 @@ interface MitreBadge {
 
 /** Flatten a rule's MITRE threat entries into a flat, uniquely-keyed badge list (tactic → technique
  *  → subtechnique), each linking out to attack.mitre.org in a new tab. */
-function mitreBadges(
-  threat: NonNullable<TlsocAlert['rule']>['threat']
-): MitreBadge[] {
+function mitreBadges(threat: NonNullable<TlsocAlert['rule']>['threat']): MitreBadge[] {
   const badges: MitreBadge[] = [];
   (threat ?? []).forEach((entry, ei) => {
     if (entry.tactic) {
@@ -239,7 +234,6 @@ export function AlertFlyout({
       setExceptionAdded(`${candidate.field} = ${candidate.value}`);
       setAddingException(false);
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       setExceptionError(err?.body?.message ?? err?.message ?? 'Could not add the exception');
     } finally {
@@ -286,7 +280,12 @@ export function AlertFlyout({
         ) : null}
         {error ? (
           <>
-            <EuiCallOut size="s" color="warning" iconType="alert" title="Could not load related documents">
+            <EuiCallOut
+              size="s"
+              color="warning"
+              iconType="alert"
+              title="Could not load related documents"
+            >
               <p>{error} — rule details below are still shown.</p>
             </EuiCallOut>
             <EuiSpacer size="m" />
@@ -480,7 +479,9 @@ export function AlertFlyout({
             },
             {
               title: 'Severity',
-              description: <EuiBadge color={sevColor(alert.severityLabel)}>{alert.severityLabel}</EuiBadge>,
+              description: (
+                <EuiBadge color={sevColor(alert.severityLabel)}>{alert.severityLabel}</EuiBadge>
+              ),
             },
             {
               title: 'State',
@@ -531,7 +532,9 @@ export function AlertFlyout({
               <EuiButton onClick={onInvestigate}>Investigate in Discover</EuiButton>
             ) : (
               <EuiToolTip
-                content={`Create a data view for "${alert.rule?.index ?? 'the alert index'}" to enable investigation`}
+                content={`Create a data view for "${
+                  alert.rule?.index ?? 'the alert index'
+                }" to enable investigation`}
               >
                 <EuiButtonEmpty isDisabled>Investigate in Discover</EuiButtonEmpty>
               </EuiToolTip>
@@ -629,8 +632,8 @@ export function AlertFlyout({
               title={`Exception added: ${exceptionAdded}`}
             >
               <p>
-                The rule&apos;s monitor was recompiled — matching events stop alerting from its
-                next run. This alert stays until it resolves or is acknowledged.
+                The rule&apos;s monitor was recompiled — matching events stop alerting from its next
+                run. This alert stays until it resolves or is acknowledged.
               </p>
             </EuiCallOut>
           </>

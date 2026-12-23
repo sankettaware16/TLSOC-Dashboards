@@ -31,8 +31,6 @@ import {
 import { DetectionRuleAttributes } from '../../common/detection';
 import { DETECTION_RULE_SO_TYPE } from '../saved_objects';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Value-list CRUD (v1.2.3 D6) — the storage layer behind Threat Intel's list manager and the
  * indicator-match rules' terms-lookup target.
@@ -107,10 +105,7 @@ async function ensureValueListsIndex(esClient: EsClient): Promise<void> {
 }
 
 /** Fetch one list doc; returns null when the list (or the whole index) does not exist. */
-async function fetchValueList(
-  esClient: EsClient,
-  id: string
-): Promise<StoredValueList | null> {
+async function fetchValueList(esClient: EsClient, id: string): Promise<StoredValueList | null> {
   try {
     const resp = await esClient.transport.request({
       method: 'GET',
@@ -195,7 +190,7 @@ export async function prepareIndicatorMatchRule(
     }
     // Zero matching concrete indices → field_caps "succeeds" having checked NOTHING (the same
     // trap as _validate's 0-shards) — refuse, mirroring the PPL gate (monitors.ts).
-    if ((((caps?.indices as string[] | undefined) ?? []).length === 0)) {
+    if (((caps?.indices as string[] | undefined) ?? []).length === 0) {
       throw new ValueListRouteError(400, noIndices);
     }
     const types = Object.keys(caps?.fields?.[imRule.eventField] ?? {});
@@ -262,7 +257,9 @@ export async function syncIndicatorListMonitors(
       (so) => ((so.attributes.rule as any)?.listMode as string) === 'inline'
     );
   } catch (err: any) {
-    logger.warn(`tlsoc syncIndicatorListMonitors: could not list rules, skipping this sweep: ${err.message}`);
+    logger.warn(
+      `tlsoc syncIndicatorListMonitors: could not list rules, skipping this sweep: ${err.message}`
+    );
     return;
   }
 
@@ -386,31 +383,34 @@ export function registerValueListRoutes(router: IRouter, logger: Logger, auth?: 
   });
 
   // GET ONE — GET /api/tlsoc/value_lists/{id} (full values, for the edit flyout + rule editors)
-  router.get({ path: `${LISTS_API}/{id}`, validate: idParam }, async (context, request, response) => {
-    const esClient = context.core.opensearch.client.asCurrentUser;
-    const { id } = request.params as { id: string };
-    try {
-      const list = await fetchValueList(esClient, id);
-      if (!list) {
-        return response.notFound({ body: { message: `Value list "${id}" not found.` } });
+  router.get(
+    { path: `${LISTS_API}/{id}`, validate: idParam },
+    async (context, request, response) => {
+      const esClient = context.core.opensearch.client.asCurrentUser;
+      const { id } = request.params as { id: string };
+      try {
+        const list = await fetchValueList(esClient, id);
+        if (!list) {
+          return response.notFound({ body: { message: `Value list "${id}" not found.` } });
+        }
+        return response.ok({
+          body: {
+            id,
+            name: list.name,
+            type: list.type,
+            values: list.values,
+            updatedAt: list.updated_at,
+          },
+        });
+      } catch (err: any) {
+        logger.error(`tlsoc value_lists get: ${err.message}`);
+        return response.customError({
+          statusCode: statusOf(err) ?? 500,
+          body: { message: `Could not load value list: ${err.message}` },
+        });
       }
-      return response.ok({
-        body: {
-          id,
-          name: list.name,
-          type: list.type,
-          values: list.values,
-          updatedAt: list.updated_at,
-        },
-      });
-    } catch (err: any) {
-      logger.error(`tlsoc value_lists get: ${err.message}`);
-      return response.customError({
-        statusCode: statusOf(err) ?? 500,
-        body: { message: `Could not load value list: ${err.message}` },
-      });
     }
-  });
+  );
 
   // CREATE — POST /api/tlsoc/value_lists
   router.post(
@@ -437,7 +437,9 @@ export function registerValueListRoutes(router: IRouter, logger: Logger, auth?: 
       if (!isValidValueListType(type)) {
         return response.badRequest({
           body: {
-            message: `Unknown value list type "${type}". Supported: ${VALUE_LIST_TYPES.join(', ')}.`,
+            message: `Unknown value list type "${type}". Supported: ${VALUE_LIST_TYPES.join(
+              ', '
+            )}.`,
           },
         });
       }
@@ -459,7 +461,9 @@ export function registerValueListRoutes(router: IRouter, logger: Logger, auth?: 
           body: { name: trimmedName, type, values, updated_at: updatedAt },
           querystring: { refresh: 'wait_for' },
         });
-        return response.ok({ body: { id, name: trimmedName, type, count: values.length, updatedAt } });
+        return response.ok({
+          body: { id, name: trimmedName, type, count: values.length, updatedAt },
+        });
       } catch (err: any) {
         if (statusOf(err) === 409) {
           return response.customError({
@@ -544,8 +548,10 @@ export function registerValueListRoutes(router: IRouter, logger: Logger, auth?: 
         // Inline rules bake the values into their monitors — rewrite them NOW (force bypasses
         // the debounce; the alerts-poll hook covers edits made outside this route). Fire-and-
         // forget: a sweep hiccup must not fail the write that already happened.
-        void syncIndicatorListMonitors(esClient, soClient, logger, { force: true }).catch(
-          (err: any) => logger.warn(`tlsoc value_lists update: post-update sweep failed: ${err.message}`)
+        void syncIndicatorListMonitors(esClient, soClient, logger, {
+          force: true,
+        }).catch((err: any) =>
+          logger.warn(`tlsoc value_lists update: post-update sweep failed: ${err.message}`)
         );
 
         // HONESTY: a list grown past the inline cap leaves its inline rules matching the OLD
@@ -616,7 +622,9 @@ export function registerValueListRoutes(router: IRouter, logger: Logger, auth?: 
           return response.customError({
             statusCode: 409,
             body: {
-              message: `This value list is used by ${users.length} detection rule(s): ${names.join(', ')}${more}. Delete or re-point those rules first.`,
+              message: `This value list is used by ${users.length} detection rule(s): ${names.join(
+                ', '
+              )}${more}. Delete or re-point those rules first.`,
             },
           });
         }

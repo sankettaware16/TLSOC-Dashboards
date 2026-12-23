@@ -35,7 +35,7 @@ describe('partitionToggleTargets — skip rows already in the target state', () 
 
   it('tolerates an empty/undefined row list', () => {
     expect(partitionToggleTargets([], true)).toEqual({ targets: [], skipped: 0 });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     expect(partitionToggleTargets(undefined as any, true)).toEqual({ targets: [], skipped: 0 });
   });
 });
@@ -58,7 +58,6 @@ describe('mergeTags — presentation-level add-merge (the server stays the autho
   });
 
   it('skips non-string junk instead of crashing', () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect(mergeTags(['ok'], [42, null, 'fine'] as any)).toEqual(['ok', 'fine']);
   });
 

@@ -58,8 +58,8 @@ const endpointSteps = [
       <>
         <EuiText size="s">
           <p>
-            TLSOC is <strong>agentless</strong> — you only add the standard rsyslog Kafka module.
-            No software runs on your endpoints beyond the forwarder.
+            TLSOC is <strong>agentless</strong> — you only add the standard rsyslog Kafka module. No
+            software runs on your endpoints beyond the forwarder.
           </p>
         </EuiText>
         <EuiSpacer size="s" />
@@ -85,7 +85,10 @@ const endpointSteps = [
           {`curl -fsSL http://<TLSOC-COLLECTOR-IP>/tlsoc-onboard.sh -o tlsoc-onboard.sh\nsudo bash tlsoc-onboard.sh`}
         </EuiCodeBlock>
         <EuiSpacer size="s" />
-        <EuiAccordion id="tlsoc-onboard-noninteractive" buttonContent="Non-interactive (scripted rollout)">
+        <EuiAccordion
+          id="tlsoc-onboard-noninteractive"
+          buttonContent="Non-interactive (scripted rollout)"
+        >
           <EuiSpacer size="s" />
           <EuiCodeBlock language="bash" fontSize="s" paddingSize="m" isCopyable>
             {`TLSOC_IP=<collector-ip> TLSOC_TOPIC=<topic> TLSOC_ORG=<org> TLSOC_DEPT=<dept> \\\n  TLSOC_ENV=production TLSOC_SERVERID=<server-id> sudo bash tlsoc-onboard.sh`}
@@ -97,12 +100,19 @@ const endpointSteps = [
           <EuiText size="s">
             <p>
               Create <code>/etc/rsyslog.d/tlsoc_logfwd.conf</code> — set your org/dept/env/server,
-              the Kafka topic, and the collector broker at <code>&lt;TLSOC-COLLECTOR-IP&gt;:9094</code>.
-              Add one <code>input()</code> per log file; its <code>Tag</code> becomes the source program.
+              the Kafka topic, and the collector broker at{' '}
+              <code>&lt;TLSOC-COLLECTOR-IP&gt;:9094</code>. Add one <code>input()</code> per log
+              file; its <code>Tag</code> becomes the source program.
             </p>
           </EuiText>
           <EuiSpacer size="s" />
-          <EuiCodeBlock language="text" fontSize="s" paddingSize="m" isCopyable overflowHeight={300}>
+          <EuiCodeBlock
+            language="text"
+            fontSize="s"
+            paddingSize="m"
+            isCopyable
+            overflowHeight={300}
+          >
             {MANUAL_RSYSLOG}
           </EuiCodeBlock>
         </EuiAccordion>
@@ -149,7 +159,7 @@ const parserSteps = [
       <>
         <EuiText size="s">
           <p>
-            Map the forwarder Tag (source_program) to a parsing rule in the engine's{' '}
+            Map the forwarder Tag (source_program) to a parsing rule in the engine&apos;s{' '}
             <code>config.yaml</code>:
           </p>
         </EuiText>
@@ -166,9 +176,9 @@ const parserSteps = [
       <>
         <EuiText size="s">
           <p>
-            No matching rule? Paste 5–20 raw log lines into the engine's AI master prompt (see
-            <code> WRITING_RULES.md</code>), save the returned YAML as <code>rules/&lt;name&gt;.yaml</code>,
-            then validate the ECS fields:
+            No matching rule? Paste 5–20 raw log lines into the engine&apos;s AI master prompt (see
+            <code> WRITING_RULES.md</code>), save the returned YAML as{' '}
+            <code>rules/&lt;name&gt;.yaml</code>, then validate the ECS fields:
           </p>
         </EuiText>
         <EuiSpacer size="s" />
@@ -239,8 +249,10 @@ export const OnboardingGuide: React.FC<OnboardingGuideProps> = ({ withIntro = tr
       <EuiText size="xs" color="subdued">
         <p>
           Pipeline: <EuiBadge color="hollow">Endpoint</EuiBadge> →{' '}
-          <EuiBadge color="hollow">Kafka</EuiBadge> → <EuiBadge color="hollow">FOSS SOC Engine</EuiBadge> →{' '}
-          <EuiBadge color="hollow">OpenSearch</EuiBadge> → <EuiBadge color="primary">TLSOC</EuiBadge>
+          <EuiBadge color="hollow">Kafka</EuiBadge> →{' '}
+          <EuiBadge color="hollow">FOSS SOC Engine</EuiBadge> →{' '}
+          <EuiBadge color="hollow">OpenSearch</EuiBadge> →{' '}
+          <EuiBadge color="primary">TLSOC</EuiBadge>
         </p>
       </EuiText>
     </>

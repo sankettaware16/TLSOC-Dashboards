@@ -10,8 +10,6 @@
  * event-details table) — WS-1 (PROB-1: an alert carries no event context).
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Read the value at a dot-path (e.g. `'host.name'`) from a nested object. Returns `undefined` when
  * any segment is missing, or when a segment along the way isn't a plain traversable object (e.g. an

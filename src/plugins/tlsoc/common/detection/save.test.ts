@@ -33,15 +33,21 @@ const stateful: ThresholdRuleDefinition = {
 
 describe('buildMonitorForSave — the saved monitor is exactly the proven compiler output', () => {
   it('stateful → compileToBucketLevelMonitor verbatim (saved == dry-run tested)', () => {
-    expect(buildMonitorForSave('stateful', stateful)).toEqual(compileToBucketLevelMonitor(stateful));
+    expect(buildMonitorForSave('stateful', stateful)).toEqual(
+      compileToBucketLevelMonitor(stateful)
+    );
   });
 
   it('stateless → compileToDocLevelMonitor verbatim (saved == dry-run tested)', () => {
-    expect(buildMonitorForSave('stateless', stateless)).toEqual(compileToDocLevelMonitor(stateless));
+    expect(buildMonitorForSave('stateless', stateless)).toEqual(
+      compileToDocLevelMonitor(stateless)
+    );
   });
 
   it('keeps enabled:true so the saved monitor actually runs on its schedule', () => {
-    expect((buildMonitorForSave('stateless', stateless) as { enabled: boolean }).enabled).toBe(true);
+    expect((buildMonitorForSave('stateless', stateless) as { enabled: boolean }).enabled).toBe(
+      true
+    );
     expect((buildMonitorForSave('stateful', stateful) as { enabled: boolean }).enabled).toBe(true);
   });
 

@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * The HONEST rule-health model (v1.2.3 D8) — pure folds over the only run-health signals the
  * Alerting engine actually exposes, consumed by the LIST route (server/routes/monitors.ts) and

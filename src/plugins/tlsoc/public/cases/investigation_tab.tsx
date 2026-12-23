@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EuiBadge,
@@ -100,7 +98,13 @@ function ExpandedDoc({ dv, hit }: { dv: any; hit: any }) {
 
   return (
     <EuiPanel hasBorder hasShadow={false} paddingSize="s" style={{ width: '100%' }}>
-      <EuiDescriptionList type="column" compressed textStyle="reverse" listItems={items} style={{ maxWidth: '100%' }} />
+      <EuiDescriptionList
+        type="column"
+        compressed
+        textStyle="reverse"
+        listItems={items}
+        style={{ maxWidth: '100%' }}
+      />
     </EuiPanel>
   );
 }
@@ -218,7 +222,6 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
     };
     // retryTick: bumped by the "Create data view" button below to force a re-resolve once its
     // own ensure call has already force-refreshed the data-view cache.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, core, scope.index, alertsLoading, retryTick]);
 
   // Re-fetch on data view / time / query / page change. NOT on column change — cells format from the cached
@@ -330,7 +333,12 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
         ),
       },
     ];
-    if (tf) cols.push({ name: 'Time', width: '210px', render: (row: ResultRow) => (dv ? fmt(dv, row.hit, tf) : '—') });
+    if (tf)
+      cols.push({
+        name: 'Time',
+        width: '210px',
+        render: (row: ResultRow) => (dv ? fmt(dv, row.hit, tf) : '—'),
+      });
     for (const f of selectedFields) {
       cols.push({
         name: (
@@ -353,7 +361,15 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
       cols.push({
         name: 'Document',
         render: (row: ResultRow) => (
-          <EuiText size="xs" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0, fontFamily: 'monospace' }}>
+          <EuiText
+            size="xs"
+            style={{
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-all',
+              margin: 0,
+              fontFamily: 'monospace',
+            }}
+          >
             {row.summary}
           </EuiText>
         ),
@@ -369,7 +385,9 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
 
   const fieldsSidebar = (
     <EuiPanel hasBorder hasShadow={false} paddingSize="s" style={{ width: 240 }}>
-      <EuiText size="xs"><strong>Fields</strong></EuiText>
+      <EuiText size="xs">
+        <strong>Fields</strong>
+      </EuiText>
       <EuiSpacer size="xs" />
       <EuiFieldSearch
         compressed
@@ -383,7 +401,13 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
         {filteredFields.map((f) => {
           const selected = selectedSet.has(f);
           return (
-            <EuiFlexGroup key={f} gutterSize="xs" alignItems="center" responsive={false} style={{ margin: 0 }}>
+            <EuiFlexGroup
+              key={f}
+              gutterSize="xs"
+              alignItems="center"
+              responsive={false}
+              style={{ margin: 0 }}
+            >
               <EuiFlexItem grow={false}>
                 <EuiButtonIcon
                   iconType={selected ? 'cross' : 'plusInCircle'}
@@ -393,7 +417,10 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
                 />
               </EuiFlexItem>
               <EuiFlexItem>
-                <EuiText size="xs" style={{ wordBreak: 'break-all', fontWeight: selected ? 600 : 400 }}>
+                <EuiText
+                  size="xs"
+                  style={{ wordBreak: 'break-all', fontWeight: selected ? 600 : 400 }}
+                >
                   {f}
                 </EuiText>
               </EuiFlexItem>
@@ -401,7 +428,9 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
           );
         })}
         {filteredFields.length === 0 ? (
-          <EuiText size="xs" color="subdued"><p>No matching fields.</p></EuiText>
+          <EuiText size="xs" color="subdued">
+            <p>No matching fields.</p>
+          </EuiText>
         ) : null}
       </div>
     </EuiPanel>
@@ -421,8 +450,8 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
             <EuiText size="xs" color="subdued">
               {scope.index ? (
                 <span>
-                  index <EuiCode>{scope.index}</EuiCode> · scoped from this case&rsquo;s alerts (adjust the
-                  time/query/columns freely)
+                  index <EuiCode>{scope.index}</EuiCode> · scoped from this case&rsquo;s alerts
+                  (adjust the time/query/columns freely)
                 </span>
               ) : (
                 <span>no index resolved from this case&rsquo;s alerts</span>
@@ -503,7 +532,11 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
             </EuiFlexItem>
           </EuiFlexGroup>
         ) : dvStatus === 'no-dv' ? (
-          <EuiCallOut color="warning" iconType="help" title="No data view for this case's index — inline investigation unavailable">
+          <EuiCallOut
+            color="warning"
+            iconType="help"
+            title="No data view for this case's index — inline investigation unavailable"
+          >
             <p>
               {scope.index
                 ? `Create a data view for "${scope.index}" to investigate inline, or use "Investigate in Discover" from the alert.`
@@ -550,7 +583,8 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
                 <>
                   <EuiText size="xs" color="subdued">
                     <p>
-                      Showing {pageStart + 1}–{pageStart + rows.length} of {total.toLocaleString()} event(s).
+                      Showing {pageStart + 1}–{pageStart + rows.length} of {total.toLocaleString()}{' '}
+                      event(s).
                       {queriedWindow ? (
                         <>
                           {' '}
@@ -561,8 +595,8 @@ export function InvestigationTab({ core, data, alerts, alertsLoading }: Props) {
                       {total > MAX_PAGEABLE ? (
                         <>
                           {' '}
-                          Paging covers the first {MAX_PAGEABLE.toLocaleString()} events — narrow the query or
-                          time range to reach the rest.
+                          Paging covers the first {MAX_PAGEABLE.toLocaleString()} events — narrow
+                          the query or time range to reach the rest.
                         </>
                       ) : null}
                     </p>

@@ -121,7 +121,8 @@ describe('#dataSourceManagement', () => {
     };
     // The registration mocks are shared across this file's tests — drop calls leaked from the
     // enabled-flag cases above so the zero-call assertions below are about THIS setup() only.
-    (setupDeps.management.sections.section.opensearchDashboards.registerApp as jest.Mock).mockClear();
+    (setupDeps.management.sections.section.opensearchDashboards
+      .registerApp as jest.Mock).mockClear();
     (setupDeps.indexPatternManagement.columns.register as jest.Mock).mockClear();
 
     plugin.setup(coreSetup, setupDeps);

@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { schema } from '@osd/config-schema';
 import { HttpAuth, IRouter, Logger } from '../../../../core/server';
 import {
@@ -120,7 +118,15 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
         ...(effectiveStatus === 'Closed' ? { closedAt: now } : {}),
         createdBy: actor,
         comments: [],
-        activity: [buildActivity('created', describeCreated({ fromAlert: !!body.createdFromAlertId }), actor, genId(), now)],
+        activity: [
+          buildActivity(
+            'created',
+            describeCreated({ fromAlert: !!body.createdFromAlertId }),
+            actor,
+            genId(),
+            now
+          ),
+        ],
         createdAt: now,
         updatedAt: now,
       };
@@ -138,43 +144,40 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
   );
 
   // LIST — GET /api/tlsoc/cases
-  router.get(
-    { path: '/api/tlsoc/cases', validate: false },
-    async (context, _request, response) => {
-      const soClient = context.core.savedObjects.client;
-      try {
-        const found = await soClient.find<CaseAttributes>({ type: TYPE, perPage: 1000 });
-        const rows = found.saved_objects
-          .map((so) => {
-            const a = so.attributes;
-            return {
-              id: so.id,
-              title: a.title,
-              status: a.status,
-              severity: a.severity,
-              assignee: a.assignee,
-              tags: a.tags ?? [],
-              category: a.category,
-              closedAt: a.closedAt,
-              linkedAlertCount: (a.linkedAlertIds ?? []).length,
-              commentCount: (a.comments ?? []).length,
-              createdAt: a.createdAt,
-              updatedAt: a.updatedAt,
-            };
-          })
-          .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
-        return response.ok({ body: { cases: rows } });
-      } catch (err) {
-        // A workspace the caller can't access must read as a clean 403, not a 500 (5b.3c).
-        if (isWorkspaceAccessError(err)) return workspaceForbidden(response);
-        logger.error(`tlsoc cases list: ${err.message}`);
-        return response.customError({
-          statusCode: 500,
-          body: { message: `Could not list cases: ${err.message}` },
-        });
-      }
+  router.get({ path: '/api/tlsoc/cases', validate: false }, async (context, _request, response) => {
+    const soClient = context.core.savedObjects.client;
+    try {
+      const found = await soClient.find<CaseAttributes>({ type: TYPE, perPage: 1000 });
+      const rows = found.saved_objects
+        .map((so) => {
+          const a = so.attributes;
+          return {
+            id: so.id,
+            title: a.title,
+            status: a.status,
+            severity: a.severity,
+            assignee: a.assignee,
+            tags: a.tags ?? [],
+            category: a.category,
+            closedAt: a.closedAt,
+            linkedAlertCount: (a.linkedAlertIds ?? []).length,
+            commentCount: (a.comments ?? []).length,
+            createdAt: a.createdAt,
+            updatedAt: a.updatedAt,
+          };
+        })
+        .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+      return response.ok({ body: { cases: rows } });
+    } catch (err) {
+      // A workspace the caller can't access must read as a clean 403, not a 500 (5b.3c).
+      if (isWorkspaceAccessError(err)) return workspaceForbidden(response);
+      logger.error(`tlsoc cases list: ${err.message}`);
+      return response.customError({
+        statusCode: 500,
+        body: { message: `Could not list cases: ${err.message}` },
+      });
     }
-  );
+  });
 
   // GET ONE — GET /api/tlsoc/cases/{id}
   router.get(
@@ -213,7 +216,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
           return response.notFound({ body: { message: `Case ${id} not found.` } });
         }
         logger.error(`tlsoc cases alerts get: ${err.message}`);
-        return response.customError({ statusCode: 500, body: { message: `Could not load case: ${err.message}` } });
+        return response.customError({
+          statusCode: 500,
+          body: { message: `Could not load case: ${err.message}` },
+        });
       }
       const linkedAlertIds: string[] = so.attributes.linkedAlertIds ?? [];
       if (linkedAlertIds.length === 0) {
@@ -231,7 +237,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
         logger.error(`tlsoc cases alerts: ${err.message}`);
         return response.customError({
           statusCode: err.meta?.statusCode ?? 500,
-          body: { message: `Could not load linked alerts: ${err.message}`, attributes: err.meta?.body },
+          body: {
+            message: `Could not load linked alerts: ${err.message}`,
+            attributes: err.meta?.body,
+          },
         });
       }
     }
@@ -265,12 +274,19 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
           return response.notFound({ body: { message: `Case ${id} not found.` } });
         }
         logger.error(`tlsoc cases add-alerts get: ${err.message}`);
-        return response.customError({ statusCode: 500, body: { message: `Could not load case: ${err.message}` } });
+        return response.customError({
+          statusCode: 500,
+          body: { message: `Could not load case: ${err.message}` },
+        });
       }
       const existingSet = new Set(existing.attributes.linkedAlertIds ?? []);
       const newlyAdded = body.alertIds.filter((a: string) => !existingSet.has(a)).length;
-      const linkedAlertIds = Array.from(new Set([...(existing.attributes.linkedAlertIds ?? []), ...body.alertIds]));
-      const linkedFindingIds = Array.from(new Set([...(existing.attributes.linkedFindingIds ?? []), ...(body.findingIds ?? [])]));
+      const linkedAlertIds = Array.from(
+        new Set([...(existing.attributes.linkedAlertIds ?? []), ...body.alertIds])
+      );
+      const linkedFindingIds = Array.from(
+        new Set([...(existing.attributes.linkedFindingIds ?? []), ...(body.findingIds ?? [])])
+      );
       const now = nowIso();
       const actor = getCurrentActor(request, auth);
       const alertsPatch: Record<string, any> = { linkedAlertIds, linkedFindingIds, updatedAt: now };
@@ -285,7 +301,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
         return response.ok({ body: { linkedAlertCount: linkedAlertIds.length } });
       } catch (err) {
         logger.error(`tlsoc cases add-alerts: ${err.message}`);
-        return response.customError({ statusCode: 500, body: { message: `Could not add alerts to case: ${err.message}` } });
+        return response.customError({
+          statusCode: 500,
+          body: { message: `Could not add alerts to case: ${err.message}` },
+        });
       }
     }
   );
@@ -366,8 +385,7 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
       // results are recorded honestly in the audit trail instead.
       let ackActivity: CaseActivity | null = null;
       let reopenActivity: CaseActivity | null = null;
-      const isClosing =
-        body.status === 'Closed' && body.status !== existing.attributes.status;
+      const isClosing = body.status === 'Closed' && body.status !== existing.attributes.status;
       // PROB-29: a reopen is Closed → any non-Closed status. Its linked alerts were acknowledged on
       // close (the engine has no un-acknowledge API), so we reactivate them via TLSOC display
       // overrides instead of touching the protected alerting index.
@@ -417,7 +435,9 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
             }
           } catch (err) {
             // Even listing the alerts failed — close the case anyway, just log it.
-            logger.warn(`tlsoc cases close-ack: skipped (could not fetch linked alerts): ${err.message}`);
+            logger.warn(
+              `tlsoc cases close-ack: skipped (could not fetch linked alerts): ${err.message}`
+            );
           }
         }
       }
@@ -456,7 +476,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
               // "no existing override" → owners starts as [thisCase] (first reopen). Non-blocking.
               let existingOwners: string[] = [];
               try {
-                const prev = await soClient.get<AlertOverrideAttributes>(ALERT_OVERRIDE_SO_TYPE, a.id);
+                const prev = await soClient.get<AlertOverrideAttributes>(
+                  ALERT_OVERRIDE_SO_TYPE,
+                  a.id
+                );
                 existingOwners = overrideOwners(prev.attributes);
               } catch (getErr) {
                 existingOwners = [];
@@ -495,7 +518,9 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
             }
           } catch (err) {
             // Listing the alerts failed — reopen the case anyway, just log it.
-            logger.warn(`tlsoc cases reopen: skipped (could not fetch linked alerts): ${err.message}`);
+            logger.warn(
+              `tlsoc cases reopen: skipped (could not fetch linked alerts): ${err.message}`
+            );
           }
         }
       }
@@ -526,7 +551,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
         newEntries.push(
           buildActivity(
             'status_changed',
-            describeStatusChange(existing.attributes.status as CaseStatus, body.status as CaseStatus),
+            describeStatusChange(
+              existing.attributes.status as CaseStatus,
+              body.status as CaseStatus
+            ),
             actor,
             genId(),
             now
@@ -534,10 +562,17 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
         );
       }
       const changedFields: string[] = [];
-      if (body.title !== undefined && body.title !== existing.attributes.title) changedFields.push('title');
-      if (body.description !== undefined && body.description !== existing.attributes.description) changedFields.push('description');
-      if (body.severity !== undefined && body.severity !== existing.attributes.severity) changedFields.push('severity');
-      if (body.assignee !== undefined && (body.assignee ?? null) !== (existing.attributes.assignee ?? null)) changedFields.push('assignee');
+      if (body.title !== undefined && body.title !== existing.attributes.title)
+        changedFields.push('title');
+      if (body.description !== undefined && body.description !== existing.attributes.description)
+        changedFields.push('description');
+      if (body.severity !== undefined && body.severity !== existing.attributes.severity)
+        changedFields.push('severity');
+      if (
+        body.assignee !== undefined &&
+        (body.assignee ?? null) !== (existing.attributes.assignee ?? null)
+      )
+        changedFields.push('assignee');
       if (
         body.tags !== undefined &&
         JSON.stringify([...body.tags].sort()) !==
@@ -545,11 +580,10 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
       ) {
         changedFields.push('tags');
       }
-      if (body.category !== undefined && body.category !== existing.attributes.category) changedFields.push('category');
+      if (body.category !== undefined && body.category !== existing.attributes.category)
+        changedFields.push('category');
       if (changedFields.length > 0) {
-        newEntries.push(
-          buildActivity('edited', describeEdit(changedFields), actor, genId(), now)
-        );
+        newEntries.push(buildActivity('edited', describeEdit(changedFields), actor, genId(), now));
       }
       if (ackActivity) {
         newEntries.push(ackActivity); // after status_changed — reads as "closed, then acknowledged"
@@ -670,7 +704,11 @@ export function registerCaseRoutes(router: IRouter, logger: Logger, auth?: HttpA
       );
 
       try {
-        await soClient.update<CaseAttributes>(TYPE, id, { comments, activity: activityAfterComment, updatedAt: now });
+        await soClient.update<CaseAttributes>(TYPE, id, {
+          comments,
+          activity: activityAfterComment,
+          updatedAt: now,
+        });
         return response.ok({ body: comment });
       } catch (err) {
         logger.error(`tlsoc cases comment update: ${err.message}`);

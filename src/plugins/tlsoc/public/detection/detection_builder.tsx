@@ -113,7 +113,7 @@ function seedFrom(
     | IndicatorMatchRuleDefinition
 ) {
   const mode: DetectionMode = initialMode ?? 'stateful';
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   const r = initialRule as any;
   const grp = mode === 'stateful' ? r?.filter : r?.group;
   const conditions: Condition[] = grp?.conditions?.length
@@ -250,7 +250,9 @@ export function DetectionBuilder({
   const [threat, setThreat] = useState<ThreatEntry[]>(seed.threat);
   const [riskScore, setRiskScore] = useState<number | undefined>(seed.riskScore);
   const [note, setNote] = useState<string>(seed.note);
-  const [investigationFields, setInvestigationFields] = useState<string[]>(seed.investigationFields);
+  const [investigationFields, setInvestigationFields] = useState<string[]>(
+    seed.investigationFields
+  );
   const [falsePositives, setFalsePositives] = useState<string[]>(seed.falsePositives);
   const [references, setReferences] = useState<string[]>(seed.references);
   // v1.2.3 D8: freeform rule tags — part of the shared metadata, so every type carries them.
@@ -279,7 +281,7 @@ export function DetectionBuilder({
   const [enabled, setEnabled] = useState(initialEnabled ?? true);
 
   const [testing, setTesting] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   const [result, setResult] = useState<any>(null);
   const [testError, setTestError] = useState<string | null>(null);
 
@@ -412,9 +414,7 @@ export function DetectionBuilder({
     };
     // v1.2.3 D9: the doc-kind suppression slice. groupBy is stamped as the suppression mirror —
     // the alerts join labels bucket keys from rule.groupBy (validated equal by the compiler).
-    const suppressionSlice = suppression
-      ? { suppression, groupBy: suppression.groupBy }
-      : {};
+    const suppressionSlice = suppression ? { suppression, groupBy: suppression.groupBy } : {};
     if (mode === 'stateless') {
       return {
         name: ruleName,
@@ -586,11 +586,11 @@ export function DetectionBuilder({
         ok: true,
         sigma: ruleType.toSigma && !docSuppressed ? ruleType.toSigma(currentRule) : '',
         monitor: docSuppressed
-          ? ((((ruleType.id === 'stateless'
+          ? (((ruleType.id === 'stateless'
               ? compileSuppressedStatelessToBucketMonitor(currentRule as RuleDefinition)
               : compileSuppressedCustomQueryToBucketMonitor(
                   currentRule as CustomQueryRuleDefinition
-                )) as unknown) as Record<string, unknown>))
+                )) as unknown) as Record<string, unknown>)
           : ruleType.monitorKind === 'doc'
           ? ruleType.compile(currentRule)
           : null,
@@ -611,7 +611,6 @@ export function DetectionBuilder({
   // field dropdowns prefill. (If none matches, the rule is still editable — fields just won't prefill.)
   useEffect(() => {
     if (initialRule && views.length && !dataViewId) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const match = views.find((v) => v.title === (initialRule as any).index);
       if (match) setDataViewId(match.id);
     }
@@ -647,7 +646,6 @@ export function DetectionBuilder({
       setQueryCheck({ status: 'invalid', key, reason });
       return { valid: false, reason };
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       const reason = err?.body?.message ?? err?.message ?? 'Validation request failed';
       setQueryCheck({ status: 'error', key, reason });
@@ -709,7 +707,7 @@ export function DetectionBuilder({
       const resp = isEdit
         ? await core.http.put(`/api/tlsoc/detection/monitors/${editSoId}`, { body })
         : await core.http.post('/api/tlsoc/detection/monitors', { body });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       const r = resp as any;
       setSaveResult({ id: r?.id, name: r?.name });
       // v1.2.3 W3 review (fix 5): the create/update response's ADDITIVE `seenValues` field
@@ -719,8 +717,7 @@ export function DetectionBuilder({
       if (seen?.truncated) {
         core.notifications.toasts.addWarning({
           title: 'Seen-value tracking is degraded for this rule',
-          text:
-            'seen-value tracking truncated at 65,536 — values beyond the cap will alert as new',
+          text: 'seen-value tracking truncated at 65,536 — values beyond the cap will alert as new',
         });
       } else if (seen && seen.count === 0) {
         core.notifications.toasts.addInfo({
@@ -733,7 +730,6 @@ export function DetectionBuilder({
       // Return to the list (the new/updated row IS the confirmation).
       if (onDone) onDone();
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       setSaveError(err?.body?.message ?? err?.message ?? 'Save failed');
     } finally {
@@ -781,7 +777,6 @@ export function DetectionBuilder({
       const resp = await core.http.post('/api/tlsoc/detection/_execute', { body });
       setResult(resp);
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = e as any;
       setTestError(err?.body?.message ?? err?.message ?? 'Test request failed');
     } finally {
@@ -847,20 +842,15 @@ export function DetectionBuilder({
         </EuiTitle>
         <EuiText color="subdued">
           <p>
-            Build a detection rule — a no-code single-event match or threshold, a custom
-            DQL/Lucene query, or an advanced PPL aggregation — then preview or test it before
-            saving.
+            Build a detection rule — a no-code single-event match or threshold, a custom DQL/Lucene
+            query, or an advanced PPL aggregation — then preview or test it before saving.
           </p>
         </EuiText>
         <EuiSpacer size="l" />
 
         {importWarnings && importWarnings.length > 0 ? (
           <>
-            <EuiCallOut
-              color="warning"
-              iconType="alert"
-              title="Imported from Sigma with warnings"
-            >
+            <EuiCallOut color="warning" iconType="alert" title="Imported from Sigma with warnings">
               <ul>
                 {importWarnings.map((w, i) => (
                   <li key={i}>{w}</li>
@@ -1165,7 +1155,12 @@ export function DetectionBuilder({
                 helpText="Markdown. {{field.path}} placeholders (e.g. {{source.ip}}) resolve against the triggering event when an analyst opens the alert."
                 fullWidth
               >
-                <EuiMarkdownEditor aria-label="Triage runbook" value={note} onChange={setNote} height={200} />
+                <EuiMarkdownEditor
+                  aria-label="Triage runbook"
+                  value={note}
+                  onChange={setNote}
+                  height={200}
+                />
               </EuiFormRow>
               <EuiSpacer size="s" />
               <EuiFlexGroup>
@@ -1177,7 +1172,8 @@ export function DetectionBuilder({
                       selectedOptions={falsePositives.map((f) => ({ label: f }))}
                       onCreateOption={(val) => {
                         const v = val.trim();
-                        if (v && !falsePositives.includes(v)) setFalsePositives([...falsePositives, v]);
+                        if (v && !falsePositives.includes(v))
+                          setFalsePositives([...falsePositives, v]);
                       }}
                       onChange={(opts) => setFalsePositives(opts.map((o) => o.label))}
                     />
@@ -1262,8 +1258,8 @@ export function DetectionBuilder({
                       <p>
                         This rule&apos;s exceptions on{' '}
                         <strong>{exceptionFieldNames(currentRule).join(', ')}</strong> are
-                        TLSOC-native and are NOT included in the Sigma YAML — importing it
-                        elsewhere runs the rule without them.
+                        TLSOC-native and are NOT included in the Sigma YAML — importing it elsewhere
+                        runs the rule without them.
                       </p>
                     </EuiCallOut>
                     <EuiSpacer size="s" />
@@ -1299,141 +1295,149 @@ export function DetectionBuilder({
               for custom_query, the compiled-monitor fallback for stateless (doc-level monitors
               cannot be dry-run unsaved — upstream alerting #1295/NPE, research_r3 §4). */}
           {uiType.previewStrategy === 'bucket-dryrun' ? (
-          <>
-          <EuiPanel hasShadow={false} hasBorder>
-            <EuiTitle size="xs">
-              <h2>Test this rule</h2>
-            </EuiTitle>
-            <EuiSpacer size="s" />
-            <EuiText size="s" color="subdued">
-              <p>
-                Dry-runs the rule against the data view over the time range below. Nothing is saved.
-                {mode === 'new_terms' && !seed.stateDocId
-                  ? ' For an unsaved new-terms rule the preview treats every value in the scan ' +
-                    'window as new — the seen-values snapshot is taken when you save.'
-                  : ''}
-              </p>
-            </EuiText>
-            <EuiFlexGroup>
-              <EuiFlexItem>
-                <EuiFormRow label="From (ISO 8601, UTC)">
-                  <EuiFieldText value={from} onChange={(e) => setFrom(e.target.value)} />
-                </EuiFormRow>
-              </EuiFlexItem>
-              <EuiFlexItem>
-                <EuiFormRow label="To (ISO 8601, UTC)">
-                  <EuiFieldText value={to} onChange={(e) => setTo(e.target.value)} />
-                </EuiFormRow>
-              </EuiFlexItem>
-            </EuiFlexGroup>
-            <EuiSpacer size="s" />
-            <EuiButton fill iconType="play" onClick={onTest} isLoading={testing} isDisabled={!canTest}>
-              Test this rule
-            </EuiButton>
-
-            {testError ? (
-              <>
-                <EuiSpacer size="m" />
-                <EuiCallOut color="danger" title="The rule did not run" iconType="alert">
-                  <p>{testError}</p>
-                </EuiCallOut>
-              </>
-            ) : null}
-
-            {result ? (
-              <>
-                <EuiSpacer size="m" />
-                <EuiHorizontalRule margin="s" />
-                <EuiTitle size="xxs">
-                  <h3>Result</h3>
+            <>
+              <EuiPanel hasShadow={false} hasBorder>
+                <EuiTitle size="xs">
+                  <h2>Test this rule</h2>
                 </EuiTitle>
                 <EuiSpacer size="s" />
-                {firedGroups.length > 0 ? (
-                  <EuiText size="s">
-                    <p>This rule would fire for {firedGroups.length} group(s):</p>
-                    <p>
-                      {firedGroups.map((g, i) => (
-                        <EuiBadge key={i} color="danger" style={{ marginRight: 4 }}>
-                          {g.join(', ')}
-                        </EuiBadge>
-                      ))}
-                    </p>
-                  </EuiText>
+                <EuiText size="s" color="subdued">
+                  <p>
+                    Dry-runs the rule against the data view over the time range below. Nothing is
+                    saved.
+                    {mode === 'new_terms' && !seed.stateDocId
+                      ? ' For an unsaved new-terms rule the preview treats every value in the scan ' +
+                        'window as new — the seen-values snapshot is taken when you save.'
+                      : ''}
+                  </p>
+                </EuiText>
+                <EuiFlexGroup>
+                  <EuiFlexItem>
+                    <EuiFormRow label="From (ISO 8601, UTC)">
+                      <EuiFieldText value={from} onChange={(e) => setFrom(e.target.value)} />
+                    </EuiFormRow>
+                  </EuiFlexItem>
+                  <EuiFlexItem>
+                    <EuiFormRow label="To (ISO 8601, UTC)">
+                      <EuiFieldText value={to} onChange={(e) => setTo(e.target.value)} />
+                    </EuiFormRow>
+                  </EuiFlexItem>
+                </EuiFlexGroup>
+                <EuiSpacer size="s" />
+                <EuiButton
+                  fill
+                  iconType="play"
+                  onClick={onTest}
+                  isLoading={testing}
+                  isDisabled={!canTest}
+                >
+                  Test this rule
+                </EuiButton>
+
+                {testError ? (
+                  <>
+                    <EuiSpacer size="m" />
+                    <EuiCallOut color="danger" title="The rule did not run" iconType="alert">
+                      <p>{testError}</p>
+                    </EuiCallOut>
+                  </>
+                ) : null}
+
+                {result ? (
+                  <>
+                    <EuiSpacer size="m" />
+                    <EuiHorizontalRule margin="s" />
+                    <EuiTitle size="xxs">
+                      <h3>Result</h3>
+                    </EuiTitle>
+                    <EuiSpacer size="s" />
+                    {firedGroups.length > 0 ? (
+                      <EuiText size="s">
+                        <p>This rule would fire for {firedGroups.length} group(s):</p>
+                        <p>
+                          {firedGroups.map((g, i) => (
+                            <EuiBadge key={i} color="danger" style={{ marginRight: 4 }}>
+                              {g.join(', ')}
+                            </EuiBadge>
+                          ))}
+                        </p>
+                      </EuiText>
+                    ) : (
+                      <EuiCallOut
+                        color="primary"
+                        iconType="iInCircle"
+                        title="No groups crossed the threshold in this window."
+                      />
+                    )}
+                    <EuiSpacer size="s" />
+                    <EuiAccordion id="tlsoc-detection-raw" buttonContent="View raw response">
+                      <EuiCodeBlock language="json" fontSize="s" paddingSize="s" isCopyable>
+                        {JSON.stringify(result, null, 2)}
+                      </EuiCodeBlock>
+                    </EuiAccordion>
+                  </>
+                ) : null}
+              </EuiPanel>
+              <EuiSpacer size="m" />
+            </>
+          ) : uiType.previewStrategy === 'ppl-preview' ? null : mode === 'custom_query' ? (
+            <>
+              {/* D2: a live plain-search preview — the translated Lucene the saved monitor will run. */}
+              <CustomQueryPreview
+                core={core}
+                data={data}
+                dataViewId={dataViewId || undefined}
+                language={queryLanguage}
+                queryText={queryText}
+              />
+              <EuiSpacer size="m" />
+            </>
+          ) : (
+            <>
+              <EuiPanel hasShadow={false} hasBorder>
+                <EuiTitle size="xs">
+                  <h2>Test this rule</h2>
+                </EuiTitle>
+                <EuiSpacer size="s" />
+                <EuiCallOut
+                  color="warning"
+                  iconType="iInCircle"
+                  title="Live single-event preview isn’t available yet"
+                >
+                  <p>
+                    Single-event (doc-level) rules can’t be dry-run before saving — on OpenSearch
+                    3.7 an unsaved doc-level monitor _execute fails outright (upstream alerting
+                    issue #1295), so TLSOC never fakes a test result here. Below is the exact
+                    doc-level monitor this rule compiles to; once saved, it evaluates each incoming
+                    document on its schedule. Threshold rules can be tested live — switch the
+                    detection type above.
+                  </p>
+                </EuiCallOut>
+                <EuiSpacer size="m" />
+                <EuiTitle size="xxs">
+                  <h3>
+                    {suppression
+                      ? 'Compiled bucket-level monitor (alert suppression on)'
+                      : 'Compiled doc-level monitor'}
+                  </h3>
+                </EuiTitle>
+                <EuiSpacer size="s" />
+                {preview.ok && preview.monitor ? (
+                  <EuiCodeBlock language="json" fontSize="s" paddingSize="s" isCopyable>
+                    {JSON.stringify(preview.monitor, null, 2)}
+                  </EuiCodeBlock>
                 ) : (
                   <EuiCallOut
                     color="primary"
                     iconType="iInCircle"
-                    title="No groups crossed the threshold in this window."
-                  />
+                    title="Finish the rule to see the compiled monitor"
+                  >
+                    {preview.ok ? null : <p>{preview.error}</p>}
+                  </EuiCallOut>
                 )}
-                <EuiSpacer size="s" />
-                <EuiAccordion id="tlsoc-detection-raw" buttonContent="View raw response">
-                  <EuiCodeBlock language="json" fontSize="s" paddingSize="s" isCopyable>
-                    {JSON.stringify(result, null, 2)}
-                  </EuiCodeBlock>
-                </EuiAccordion>
-              </>
-            ) : null}
-          </EuiPanel>
-          <EuiSpacer size="m" />
-          </>
-          ) : uiType.previewStrategy === 'ppl-preview' ? null : mode === 'custom_query' ? (
-          <>
-          {/* D2: a live plain-search preview — the translated Lucene the saved monitor will run. */}
-          <CustomQueryPreview
-            core={core}
-            data={data}
-            dataViewId={dataViewId || undefined}
-            language={queryLanguage}
-            queryText={queryText}
-          />
-          <EuiSpacer size="m" />
-          </>
-          ) : (
-          <>
-          <EuiPanel hasShadow={false} hasBorder>
-            <EuiTitle size="xs">
-              <h2>Test this rule</h2>
-            </EuiTitle>
-            <EuiSpacer size="s" />
-            <EuiCallOut
-              color="warning"
-              iconType="iInCircle"
-              title="Live single-event preview isn’t available yet"
-            >
-              <p>
-                Single-event (doc-level) rules can’t be dry-run before saving — on OpenSearch 3.7
-                an unsaved doc-level monitor _execute fails outright (upstream alerting issue
-                #1295), so TLSOC never fakes a test result here. Below is the exact doc-level
-                monitor this rule compiles to; once saved, it evaluates each incoming document on
-                its schedule. Threshold rules can be tested live — switch the detection type above.
-              </p>
-            </EuiCallOut>
-            <EuiSpacer size="m" />
-            <EuiTitle size="xxs">
-              <h3>
-                {suppression
-                  ? 'Compiled bucket-level monitor (alert suppression on)'
-                  : 'Compiled doc-level monitor'}
-              </h3>
-            </EuiTitle>
-            <EuiSpacer size="s" />
-            {preview.ok && preview.monitor ? (
-              <EuiCodeBlock language="json" fontSize="s" paddingSize="s" isCopyable>
-                {JSON.stringify(preview.monitor, null, 2)}
-              </EuiCodeBlock>
-            ) : (
-              <EuiCallOut
-                color="primary"
-                iconType="iInCircle"
-                title="Finish the rule to see the compiled monitor"
-              >
-                {preview.ok ? null : <p>{preview.error}</p>}
-              </EuiCallOut>
-            )}
-          </EuiPanel>
-          <EuiSpacer size="m" />
-          </>
+              </EuiPanel>
+              <EuiSpacer size="m" />
+            </>
           )}
 
           <EuiPanel hasShadow={false} hasBorder>
@@ -1444,8 +1448,8 @@ export function DetectionBuilder({
             <EuiText size="s" color="subdued">
               <p>
                 Saves this rule as a real OpenSearch Alerting monitor that runs on its schedule from
-                now on — the Test above only dry-runs; saving makes the detection live. The exact rule
-                is stored with the monitor so it can be edited later.
+                now on — the Test above only dry-runs; saving makes the detection live. The exact
+                rule is stored with the monitor so it can be edited later.
               </p>
             </EuiText>
             <EuiSpacer size="s" />
@@ -1500,10 +1504,10 @@ export function DetectionBuilder({
                 >
                   <p>
                     OpenSearch doc-level monitors can’t target index names with “.” or “*”, so this
-                    rule will run against the alias <code>{statelessAlias}</code>. On save, TLSOC links
-                    your currently-matching indices to it. For new daily indices going forward, add{' '}
-                    <code>{statelessAlias}</code> to your Logstash/index template once so they’re
-                    covered too.
+                    rule will run against the alias <code>{statelessAlias}</code>. On save, TLSOC
+                    links your currently-matching indices to it. For new daily indices going
+                    forward, add <code>{statelessAlias}</code> to your Logstash/index template once
+                    so they’re covered too.
                   </p>
                 </EuiCallOut>
               </>

@@ -1,6 +1,11 @@
 /*
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
  *
  * TLSOC Security Logs sample dataset — explicit ECS index mapping.
  * Every aggregation-bearing field is keyword/ip/long/geo_point on purpose: the whole point of

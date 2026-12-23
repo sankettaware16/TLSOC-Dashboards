@@ -5,7 +5,13 @@
 
 import { CaseStatus } from './types';
 
-export const CASE_STATUSES: CaseStatus[] = ['New', 'Assigned', 'In Progress', 'Contained', 'Closed'];
+export const CASE_STATUSES: CaseStatus[] = [
+  'New',
+  'Assigned',
+  'In Progress',
+  'Contained',
+  'Closed',
+];
 
 export const ALLOWED_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   New: ['Assigned', 'In Progress', 'Closed'],

@@ -12,7 +12,11 @@ export interface ResolvedDateRange {
 }
 
 /** Parse one datemath bound → epoch ms, or `undefined` on empty/unparseable/invalid input. */
-function parseBound(value: string | undefined, roundUp: boolean, now: Date | undefined): number | undefined {
+function parseBound(
+  value: string | undefined,
+  roundUp: boolean,
+  now: Date | undefined
+): number | undefined {
   if (!value) return undefined;
   const parsed = dateMath.parse(value, { roundUp, forceNow: now });
   if (!parsed || !parsed.isValid()) return undefined;

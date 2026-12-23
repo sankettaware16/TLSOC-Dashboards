@@ -79,7 +79,8 @@ describe('golden: realistic stateful "> N within T" detections compile to bucket
       triggers: [
         {
           bucket_level_trigger: {
-            name: 'Brute force: over 10 failed SSH logins from one source IP in 5 minutes threshold breached',
+            name:
+              'Brute force: over 10 failed SSH logins from one source IP in 5 minutes threshold breached',
             severity: '2',
             condition: {
               parent_bucket_path: 'tlsoc_groups',
@@ -115,7 +116,9 @@ describe('golden: realistic stateful "> N within T" detections compile to bucket
     ).toBe('{{period_end}}||-1m');
 
     // multi group-by composite sources
-    expect((monitor.inputs[0].search.query.aggregations as any).tlsoc_groups.composite.sources).toEqual([
+    expect(
+      (monitor.inputs[0].search.query.aggregations as any).tlsoc_groups.composite.sources
+    ).toEqual([
       { source_ip: { terms: { field: 'source.ip' } } },
       { url_path: { terms: { field: 'url.path' } } },
     ]);
@@ -207,7 +210,8 @@ describe('golden: realistic stateful "> N within T" detections compile to bucket
       triggers: [
         {
           bucket_level_trigger: {
-            name: 'Repeated web attack signature hits from one source IP in 5 minutes threshold breached',
+            name:
+              'Repeated web attack signature hits from one source IP in 5 minutes threshold breached',
             severity: '1',
             condition: {
               parent_bucket_path: 'tlsoc_groups',

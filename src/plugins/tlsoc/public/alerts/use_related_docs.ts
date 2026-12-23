@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useEffect, useState } from 'react';
 import { CoreStart } from 'opensearch-dashboards/public';
 import { TlsocAlert } from '../../common/alerts';

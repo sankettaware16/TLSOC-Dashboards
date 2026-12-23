@@ -183,6 +183,8 @@ largely applies to the build tooling.
 | [Detection Guide](docs/detection-guide.md) | Writing and managing detection rules |
 | [Case Management Guide](docs/case-management-guide.md) | Working investigations and cases |
 | [Authentication Guide](docs/authentication-guide.md) | LDAP, SAML, OIDC setup |
+| [Notifications Guide](docs/notifications-guide.md) | Slack, email, and webhook alerting |
+| [Threat Intel Guide](docs/threat-intel-guide.md) | Value lists, MISP integration, indicator-match rules |
 | [Architecture](docs/architecture.md) | System design and key decisions |
 
 ## Architecture notes

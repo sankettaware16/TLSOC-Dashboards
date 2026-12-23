@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { schema } from '@osd/config-schema';
 import { HttpAuth, IRouter, Logger, SavedObjectsClientContract } from '../../../../core/server';
 import { ALERT_ACKNOWLEDGERS, callerHasAnyRole, forbidden } from '../lib/authz';
@@ -74,10 +72,7 @@ export async function buildRuleRefMap(soClient: SavedObjectsClientContract): Pro
  * filters with {@link partitionByIds}. Paging stops when every wanted id is found, a short page
  * signals the end, or the 10-page (10k-alert) honesty cap is hit — same cap pattern as 4.5c.
  */
-export async function fetchAlertsByIds(
-  esClient: any,
-  ids: string[]
-): Promise<any[]> {
+export async function fetchAlertsByIds(esClient: any, ids: string[]): Promise<any[]> {
   const wanted = new Set(ids);
   const collected: any[] = [];
   const PAGE_SIZE = 1000;
@@ -175,7 +170,9 @@ export async function deleteAlertOverrides(
       } catch (err: any) {
         const status = err?.output?.statusCode ?? err?.statusCode;
         if (status === 404) return; // already gone — the desired end state
-        logger.warn(`tlsoc alerts: could not delete reopen override ${id} (${reason}): ${err.message}`);
+        logger.warn(
+          `tlsoc alerts: could not delete reopen override ${id} (${reason}): ${err.message}`
+        );
       }
     })
   );
@@ -244,7 +241,9 @@ async function fetchCaseTitle(
     const c = await soClient.get<CaseAttributes>(CASE_SO_TYPE, caseId);
     return c.attributes.title ?? '';
   } catch (err: any) {
-    logger.warn(`tlsoc alerts: could not read case ${caseId} for override display repoint: ${err.message}`);
+    logger.warn(
+      `tlsoc alerts: could not read case ${caseId} for override display repoint: ${err.message}`
+    );
     return '';
   }
 }
@@ -340,7 +339,9 @@ export function registerAlertRoutes(router: IRouter, logger: Logger, auth?: Http
         context.core.opensearch.client.asCurrentUser,
         context.core.savedObjects.client,
         logger
-      ).catch((err) => logger.warn(`tlsoc alerts: background execution-target sync failed: ${err.message}`));
+      ).catch((err) =>
+        logger.warn(`tlsoc alerts: background execution-target sync failed: ${err.message}`)
+      );
 
       // v1.2.3 D5: same fire-and-forget contract as its neighbor — caller's credentials,
       // internally 60s-debounced BEFORE the SO scan, never blocks or fails this request. Closes
@@ -350,7 +351,9 @@ export function registerAlertRoutes(router: IRouter, logger: Logger, auth?: Http
         context.core.opensearch.client.asCurrentUser,
         context.core.savedObjects.client,
         logger
-      ).catch((err) => logger.warn(`tlsoc alerts: background seen-values sweep failed: ${err.message}`));
+      ).catch((err) =>
+        logger.warn(`tlsoc alerts: background seen-values sweep failed: ${err.message}`)
+      );
 
       // v1.2.3 D6: inline indicator-match monitors bake list values into their query — this
       // rewrites drifted ones after out-of-band list edits (the value-list PUT route already
@@ -359,7 +362,9 @@ export function registerAlertRoutes(router: IRouter, logger: Logger, auth?: Http
         context.core.opensearch.client.asCurrentUser,
         context.core.savedObjects.client,
         logger
-      ).catch((err) => logger.warn(`tlsoc alerts: background indicator-list sync failed: ${err.message}`));
+      ).catch((err) =>
+        logger.warn(`tlsoc alerts: background indicator-list sync failed: ${err.message}`)
+      );
 
       try {
         const q = request.query as Record<string, any>;
@@ -479,8 +484,7 @@ export function registerAlertRoutes(router: IRouter, logger: Logger, auth?: Http
         ).catch((e) => logger.warn(`tlsoc acknowledge: override cleanup failed: ${e.message}`));
         return response.ok({ body: { success: body?.success ?? [], failed: body?.failed ?? [] } });
       } catch (err) {
-        const isTimeout =
-          err?.name === 'TimeoutError' || /timed?\s*out/i.test(err?.message ?? '');
+        const isTimeout = err?.name === 'TimeoutError' || /timed?\s*out/i.test(err?.message ?? '');
         logger.error(`tlsoc acknowledge failed: ${err.message}`);
         return response.customError({
           statusCode: isTimeout ? 504 : err.meta?.statusCode ?? 500,
@@ -569,7 +573,10 @@ export function registerAlertRoutes(router: IRouter, logger: Logger, auth?: Http
         logger.error(`tlsoc related-docs failed: ${err.message}`);
         return response.customError({
           statusCode: err.meta?.statusCode ?? 500,
-          body: { message: `Could not fetch related documents: ${err.message}`, attributes: err.meta?.body },
+          body: {
+            message: `Could not fetch related documents: ${err.message}`,
+            attributes: err.meta?.body,
+          },
         });
       }
     }

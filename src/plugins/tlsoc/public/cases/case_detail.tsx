@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { useEffect, useState } from 'react';
 import {
   EuiAccordion,
@@ -152,7 +150,9 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const resp = (await core.http.get('/api/tlsoc/users')) as { users?: Array<{ name: string }> };
+        const resp = (await core.http.get('/api/tlsoc/users')) as {
+          users?: Array<{ name: string }>;
+        };
         if (!cancelled) setUserOptions((resp?.users ?? []).map((u) => ({ label: u.name })));
       } catch {
         if (!cancelled) setUserOptions([]);
@@ -234,9 +234,7 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
     },
     {
       name: 'State',
-      render: (a: HydratedAlert) => (
-        <EuiBadge color={stateColor(a.state)}>{a.state}</EuiBadge>
-      ),
+      render: (a: HydratedAlert) => <EuiBadge color={stateColor(a.state)}>{a.state}</EuiBadge>,
     },
     {
       field: 'triggerName' as keyof HydratedAlert,
@@ -250,8 +248,7 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
     },
     {
       name: 'Time',
-      render: (a: HydratedAlert) =>
-        a.startTime ? new Date(a.startTime).toLocaleString() : '—',
+      render: (a: HydratedAlert) => (a.startTime ? new Date(a.startTime).toLocaleString() : '—'),
     },
   ];
 
@@ -277,51 +274,91 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
         <EuiPanel hasBorder hasShadow={false} paddingSize="m">
           <EuiFlexGroup gutterSize="l" alignItems="center" responsive={false} wrap>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Status</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Status</p>
+              </EuiText>
               <EuiBadge color={statusColor(caseItem.status)}>{caseItem.status}</EuiBadge>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Severity</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Severity</p>
+              </EuiText>
               <EuiBadge color={localSevColor(caseItem.severity)}>{caseItem.severity}</EuiBadge>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Assignee</p></EuiText>
-              <EuiText size="s"><p>{caseItem.assignee || 'Unassigned'}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Assignee</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{caseItem.assignee || 'Unassigned'}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Reporter</p></EuiText>
-              <EuiText size="s"><p>{caseReporter(caseItem) || 'Unknown'}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Reporter</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{caseReporter(caseItem) || 'Unknown'}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Category</p></EuiText>
-              <EuiText size="s"><p>{caseItem.category || 'Uncategorized'}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Category</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{caseItem.category || 'Uncategorized'}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Alerts</p></EuiText>
-              <EuiText size="s"><p>{caseItem.linkedAlertIds.length}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Alerts</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{caseItem.linkedAlertIds.length}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Comments</p></EuiText>
-              <EuiText size="s"><p>{caseItem.comments.length}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Comments</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{caseItem.comments.length}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Activity</p></EuiText>
-              <EuiText size="s"><p>{(caseItem.activity ?? []).length}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Activity</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{(caseItem.activity ?? []).length}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Created</p></EuiText>
-              <EuiText size="s"><p>{new Date(caseItem.createdAt).toLocaleDateString()}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Created</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{new Date(caseItem.createdAt).toLocaleDateString()}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
-              <EuiText size="xs" color="subdued"><p>Updated</p></EuiText>
-              <EuiText size="s"><p>{new Date(caseItem.updatedAt).toLocaleDateString()}</p></EuiText>
+              <EuiText size="xs" color="subdued">
+                <p>Updated</p>
+              </EuiText>
+              <EuiText size="s">
+                <p>{new Date(caseItem.updatedAt).toLocaleDateString()}</p>
+              </EuiText>
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
               <EuiText size="xs" color="subdued">
                 <p>{caseItem.status === 'Closed' ? 'Time to close' : 'Open for'}</p>
               </EuiText>
               <EuiText size="s">
-                <p>{formatDuration(caseOpenDurationMs(caseItem.createdAt, caseItem.closedAt, Date.now()))}</p>
+                <p>
+                  {formatDuration(
+                    caseOpenDurationMs(caseItem.createdAt, caseItem.closedAt, Date.now())
+                  )}
+                </p>
               </EuiText>
             </EuiFlexItem>
           </EuiFlexGroup>
@@ -330,7 +367,9 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
             return participants.length > 0 ? (
               <>
                 <EuiSpacer size="s" />
-                <EuiText size="xs" color="subdued"><p>Participants</p></EuiText>
+                <EuiText size="xs" color="subdued">
+                  <p>Participants</p>
+                </EuiText>
                 <EuiSpacer size="xs" />
                 <EuiFlexGroup gutterSize="xs" responsive={false} wrap>
                   {participants.map((p) => (
@@ -353,129 +392,126 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
               content: (
                 <>
                   <EuiSpacer size="m" />
-        {/* Editable details panel */}
-        <EuiPanel hasBorder hasShadow={false}>
-          <EuiTitle size="s">
-            <h2>Details</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
-          <EuiForm>
-            <EuiFormRow label="Title">
-              <EuiFieldText
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </EuiFormRow>
-            <EuiFormRow label="Description">
-              <EuiTextArea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={4}
-              />
-            </EuiFormRow>
-            <EuiFormRow label="Severity">
-              <EuiSelect
-                value={severity}
-                onChange={(e) => setSeverity(e.target.value)}
-                options={[
-                  { value: 'low', text: 'Low' },
-                  { value: 'medium', text: 'Medium' },
-                  { value: 'high', text: 'High' },
-                  { value: 'critical', text: 'Critical' },
-                ]}
-              />
-            </EuiFormRow>
-            <EuiFormRow label="Assignee">
-              <EuiComboBox
-                placeholder="Unassigned"
-                singleSelection={{ asPlainText: true }}
-                isClearable
-                options={
-                  // fetched users, plus the current assignee if it isn't in the list (legacy / reserved)
-                  assignee && !userOptions.some((o) => o.label === assignee)
-                    ? [{ label: assignee }, ...userOptions]
-                    : userOptions
-                }
-                selectedOptions={assignee ? [{ label: assignee }] : []}
-                onChange={(selected) => setAssignee(selected[0]?.label ?? '')}
-              />
-            </EuiFormRow>
-            <EuiFormRow label="Tags">
-              <EuiComboBox
-                noSuggestions
-                placeholder="Add tags"
-                selectedOptions={tags.map((t) => ({ label: t }))}
-                onCreateOption={(val) => {
-                  const v = val.trim();
-                  if (v && !tags.includes(v)) setTags([...tags, v]);
-                }}
-                onChange={(opts) => setTags(opts.map((o) => o.label))}
-              />
-            </EuiFormRow>
-            <EuiFormRow label="Category">
-              <EuiSelect
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                options={[
-                  { value: '', text: 'Uncategorized' },
-                  ...CASE_CATEGORIES.map((c) => ({ value: c, text: c })),
-                ]}
-              />
-            </EuiFormRow>
-            <EuiSpacer size="m" />
-            <EuiButton
-              fill
-              onClick={() =>
-                updateCase({
-                  title,
-                  description,
-                  severity,
-                  assignee: assignee || null,
-                  tags,
-                  category,
-                })
-              }
-            >
-              Save changes
-            </EuiButton>
-          </EuiForm>
-        </EuiPanel>
-        <EuiSpacer size="l" />
+                  {/* Editable details panel */}
+                  <EuiPanel hasBorder hasShadow={false}>
+                    <EuiTitle size="s">
+                      <h2>Details</h2>
+                    </EuiTitle>
+                    <EuiSpacer size="m" />
+                    <EuiForm>
+                      <EuiFormRow label="Title">
+                        <EuiFieldText value={title} onChange={(e) => setTitle(e.target.value)} />
+                      </EuiFormRow>
+                      <EuiFormRow label="Description">
+                        <EuiTextArea
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          rows={4}
+                        />
+                      </EuiFormRow>
+                      <EuiFormRow label="Severity">
+                        <EuiSelect
+                          value={severity}
+                          onChange={(e) => setSeverity(e.target.value)}
+                          options={[
+                            { value: 'low', text: 'Low' },
+                            { value: 'medium', text: 'Medium' },
+                            { value: 'high', text: 'High' },
+                            { value: 'critical', text: 'Critical' },
+                          ]}
+                        />
+                      </EuiFormRow>
+                      <EuiFormRow label="Assignee">
+                        <EuiComboBox
+                          placeholder="Unassigned"
+                          singleSelection={{ asPlainText: true }}
+                          isClearable
+                          options={
+                            // fetched users, plus the current assignee if it isn't in the list (legacy / reserved)
+                            assignee && !userOptions.some((o) => o.label === assignee)
+                              ? [{ label: assignee }, ...userOptions]
+                              : userOptions
+                          }
+                          selectedOptions={assignee ? [{ label: assignee }] : []}
+                          onChange={(selected) => setAssignee(selected[0]?.label ?? '')}
+                        />
+                      </EuiFormRow>
+                      <EuiFormRow label="Tags">
+                        <EuiComboBox
+                          noSuggestions
+                          placeholder="Add tags"
+                          selectedOptions={tags.map((t) => ({ label: t }))}
+                          onCreateOption={(val) => {
+                            const v = val.trim();
+                            if (v && !tags.includes(v)) setTags([...tags, v]);
+                          }}
+                          onChange={(opts) => setTags(opts.map((o) => o.label))}
+                        />
+                      </EuiFormRow>
+                      <EuiFormRow label="Category">
+                        <EuiSelect
+                          value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                          options={[
+                            { value: '', text: 'Uncategorized' },
+                            ...CASE_CATEGORIES.map((c) => ({ value: c, text: c })),
+                          ]}
+                        />
+                      </EuiFormRow>
+                      <EuiSpacer size="m" />
+                      <EuiButton
+                        fill
+                        onClick={() =>
+                          updateCase({
+                            title,
+                            description,
+                            severity,
+                            assignee: assignee || null,
+                            tags,
+                            category,
+                          })
+                        }
+                      >
+                        Save changes
+                      </EuiButton>
+                    </EuiForm>
+                  </EuiPanel>
+                  <EuiSpacer size="l" />
 
-        {/* Status panel */}
-        <EuiPanel hasBorder hasShadow={false}>
-          <EuiTitle size="s">
-            <h2>Status</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
-          <EuiFlexGroup gutterSize="m" alignItems="center">
-            <EuiFlexItem grow={false}>
-              <EuiBadge color={statusColor(caseItem.status)}>{caseItem.status}</EuiBadge>
-            </EuiFlexItem>
-            <EuiFlexItem grow={false}>
-              <EuiSelect
-                value={caseItem.status}
-                onChange={(e) => {
-                  const val = e.target.value as CaseStatus;
-                  if (val === caseItem.status) return;
-                  // PROB-24: Closed goes through a confirm modal (with the acknowledge opt-out);
-                  // every other transition applies immediately as before.
-                  if (val === 'Closed') {
-                    setAckOnClose(true);
-                    setShowCloseConfirm(true);
-                    return;
-                  }
-                  updateCase({ status: val });
-                }}
-                options={statusOptions}
-              />
-            </EuiFlexItem>
-          </EuiFlexGroup>
-          <EuiSpacer size="s" />
-          <EuiText size="xs" color="subdued">
-            <p>Only valid next states are shown.</p>
-          </EuiText>
-        </EuiPanel>
+                  {/* Status panel */}
+                  <EuiPanel hasBorder hasShadow={false}>
+                    <EuiTitle size="s">
+                      <h2>Status</h2>
+                    </EuiTitle>
+                    <EuiSpacer size="m" />
+                    <EuiFlexGroup gutterSize="m" alignItems="center">
+                      <EuiFlexItem grow={false}>
+                        <EuiBadge color={statusColor(caseItem.status)}>{caseItem.status}</EuiBadge>
+                      </EuiFlexItem>
+                      <EuiFlexItem grow={false}>
+                        <EuiSelect
+                          value={caseItem.status}
+                          onChange={(e) => {
+                            const val = e.target.value as CaseStatus;
+                            if (val === caseItem.status) return;
+                            // PROB-24: Closed goes through a confirm modal (with the acknowledge opt-out);
+                            // every other transition applies immediately as before.
+                            if (val === 'Closed') {
+                              setAckOnClose(true);
+                              setShowCloseConfirm(true);
+                              return;
+                            }
+                            updateCase({ status: val });
+                          }}
+                          options={statusOptions}
+                        />
+                      </EuiFlexItem>
+                    </EuiFlexGroup>
+                    <EuiSpacer size="s" />
+                    <EuiText size="xs" color="subdued">
+                      <p>Only valid next states are shown.</p>
+                    </EuiText>
+                  </EuiPanel>
                 </>
               ),
             },
@@ -485,62 +521,67 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
               content: (
                 <>
                   <EuiSpacer size="m" />
-        {/* Linked evidence panel */}
-        <EuiPanel hasBorder hasShadow={false}>
-          <EuiTitle size="s">
-            <h2>Linked evidence</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
+                  {/* Linked evidence panel */}
+                  <EuiPanel hasBorder hasShadow={false}>
+                    <EuiTitle size="s">
+                      <h2>Linked evidence</h2>
+                    </EuiTitle>
+                    <EuiSpacer size="m" />
 
-          <EuiText size="s">
-            <strong>Linked alerts</strong>
-          </EuiText>
-          <EuiSpacer size="s" />
-          {alertsLoading ? (
-            <EuiFlexGroup gutterSize="s" alignItems="center">
-              <EuiFlexItem grow={false}>
-                <EuiLoadingSpinner size="m" />
-              </EuiFlexItem>
-              <EuiFlexItem grow={false}>
-                <EuiText size="s">Loading linked alerts…</EuiText>
-              </EuiFlexItem>
-            </EuiFlexGroup>
-          ) : linkedAlerts.length === 0 ? (
-            <EuiText size="s" color="subdued">
-              No linked alerts.
-            </EuiText>
-          ) : (
-            <EuiBasicTable
-              items={linkedAlerts}
-              columns={alertColumns}
-              rowProps={(a) => ({
-                onClick: () => setSelectedAlert(a),
-                style: { cursor: 'pointer' },
-              })}
-            />
-          )}
-          {missingIds.length > 0 ? (
-            <>
-              <EuiSpacer size="s" />
-              <EuiText size="xs" color="subdued">
-                <p>{missingIds.length} linked alert(s) no longer available.</p>
-              </EuiText>
-            </>
-          ) : null}
+                    <EuiText size="s">
+                      <strong>Linked alerts</strong>
+                    </EuiText>
+                    <EuiSpacer size="s" />
+                    {alertsLoading ? (
+                      <EuiFlexGroup gutterSize="s" alignItems="center">
+                        <EuiFlexItem grow={false}>
+                          <EuiLoadingSpinner size="m" />
+                        </EuiFlexItem>
+                        <EuiFlexItem grow={false}>
+                          <EuiText size="s">Loading linked alerts…</EuiText>
+                        </EuiFlexItem>
+                      </EuiFlexGroup>
+                    ) : linkedAlerts.length === 0 ? (
+                      <EuiText size="s" color="subdued">
+                        No linked alerts.
+                      </EuiText>
+                    ) : (
+                      <EuiBasicTable
+                        items={linkedAlerts}
+                        columns={alertColumns}
+                        rowProps={(a) => ({
+                          onClick: () => setSelectedAlert(a),
+                          style: { cursor: 'pointer' },
+                        })}
+                      />
+                    )}
+                    {missingIds.length > 0 ? (
+                      <>
+                        <EuiSpacer size="s" />
+                        <EuiText size="xs" color="subdued">
+                          <p>{missingIds.length} linked alert(s) no longer available.</p>
+                        </EuiText>
+                      </>
+                    ) : null}
 
-          <EuiSpacer size="m" />
-          <EuiDescriptionList
-            listItems={[
-              ...(caseItem.createdFromAlertId
-                ? [{ title: 'Seeded from alert', description: caseItem.createdFromAlertId }]
-                : []),
-              {
-                title: 'Linked findings',
-                description: caseItem.linkedFindingIds.join(', ') || '—',
-              },
-            ]}
-          />
-        </EuiPanel>
+                    <EuiSpacer size="m" />
+                    <EuiDescriptionList
+                      listItems={[
+                        ...(caseItem.createdFromAlertId
+                          ? [
+                              {
+                                title: 'Seeded from alert',
+                                description: caseItem.createdFromAlertId,
+                              },
+                            ]
+                          : []),
+                        {
+                          title: 'Linked findings',
+                          description: caseItem.linkedFindingIds.join(', ') || '—',
+                        },
+                      ]}
+                    />
+                  </EuiPanel>
                 </>
               ),
             },
@@ -562,31 +603,31 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
               content: (
                 <>
                   <EuiSpacer size="m" />
-        {/* Activity panel */}
-        <EuiPanel hasBorder hasShadow={false}>
-          <EuiTitle size="s">
-            <h2>Activity</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
-          {(() => {
-            const activity = caseItem.activity ?? [];
-            if (activity.length === 0) {
-              return (
-                <EuiText color="subdued" size="s">
-                  <p>No activity recorded yet.</p>
-                </EuiText>
-              );
-            }
-            const activityComments = activity.map((a) => ({
-              username: a.actor,
-              type: 'update' as const,
-              timelineIcon: iconForActivity(a.type),
-              event: a.summary,
-              timestamp: new Date(a.createdAt).toLocaleString(),
-            }));
-            return <EuiCommentList comments={activityComments} />;
-          })()}
-        </EuiPanel>
+                  {/* Activity panel */}
+                  <EuiPanel hasBorder hasShadow={false}>
+                    <EuiTitle size="s">
+                      <h2>Activity</h2>
+                    </EuiTitle>
+                    <EuiSpacer size="m" />
+                    {(() => {
+                      const activity = caseItem.activity ?? [];
+                      if (activity.length === 0) {
+                        return (
+                          <EuiText color="subdued" size="s">
+                            <p>No activity recorded yet.</p>
+                          </EuiText>
+                        );
+                      }
+                      const activityComments = activity.map((a) => ({
+                        username: a.actor,
+                        type: 'update' as const,
+                        timelineIcon: iconForActivity(a.type),
+                        event: a.summary,
+                        timestamp: new Date(a.createdAt).toLocaleString(),
+                      }));
+                      return <EuiCommentList comments={activityComments} />;
+                    })()}
+                  </EuiPanel>
                 </>
               ),
             },
@@ -596,48 +637,54 @@ export function CaseDetail({ core, data, caseId, onBack }: Props) {
               content: (
                 <>
                   <EuiSpacer size="m" />
-        {/* Comments panel */}
-        <EuiPanel hasBorder hasShadow={false}>
-          <EuiTitle size="s">
-            <h2>Comments</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
-          {caseItem.comments.length === 0 ? (
-            <EuiText size="s" color="subdued">
-              <p>No comments yet.</p>
-            </EuiText>
-          ) : (
-            caseItem.comments.map((c) => (
-              <EuiPanel key={c.id} hasBorder hasShadow={false} paddingSize="s" style={{ marginBottom: 16 }}>
-                <EuiText size="xs" color="subdued">
-                  <p>
-                    {c.author} &middot; {new Date(c.createdAt).toLocaleString()}
-                  </p>
-                </EuiText>
-                <EuiMarkdownFormat>{c.text}</EuiMarkdownFormat>
-              </EuiPanel>
-            ))
-          )}
-          <EuiSpacer size="m" />
-          <EuiFormRow label="Add a comment" fullWidth>
-            <EuiMarkdownEditor
-              aria-label="Add a comment"
-              value={newComment}
-              onChange={setNewComment}
-              height={200}
-            />
-          </EuiFormRow>
-          <EuiSpacer size="s" />
-          <EuiButton
-            isDisabled={!newComment.trim()}
-            onClick={async () => {
-              await addComment(newComment);
-              setNewComment('');
-            }}
-          >
-            Add comment
-          </EuiButton>
-        </EuiPanel>
+                  {/* Comments panel */}
+                  <EuiPanel hasBorder hasShadow={false}>
+                    <EuiTitle size="s">
+                      <h2>Comments</h2>
+                    </EuiTitle>
+                    <EuiSpacer size="m" />
+                    {caseItem.comments.length === 0 ? (
+                      <EuiText size="s" color="subdued">
+                        <p>No comments yet.</p>
+                      </EuiText>
+                    ) : (
+                      caseItem.comments.map((c) => (
+                        <EuiPanel
+                          key={c.id}
+                          hasBorder
+                          hasShadow={false}
+                          paddingSize="s"
+                          style={{ marginBottom: 16 }}
+                        >
+                          <EuiText size="xs" color="subdued">
+                            <p>
+                              {c.author} &middot; {new Date(c.createdAt).toLocaleString()}
+                            </p>
+                          </EuiText>
+                          <EuiMarkdownFormat>{c.text}</EuiMarkdownFormat>
+                        </EuiPanel>
+                      ))
+                    )}
+                    <EuiSpacer size="m" />
+                    <EuiFormRow label="Add a comment" fullWidth>
+                      <EuiMarkdownEditor
+                        aria-label="Add a comment"
+                        value={newComment}
+                        onChange={setNewComment}
+                        height={200}
+                      />
+                    </EuiFormRow>
+                    <EuiSpacer size="s" />
+                    <EuiButton
+                      isDisabled={!newComment.trim()}
+                      onClick={async () => {
+                        await addComment(newComment);
+                        setNewComment('');
+                      }}
+                    >
+                      Add comment
+                    </EuiButton>
+                  </EuiPanel>
                 </>
               ),
             },
